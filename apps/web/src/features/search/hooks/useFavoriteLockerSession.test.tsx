@@ -201,6 +201,103 @@ describe("useFavoriteLockerSession", () => {
     expect(result.current.pending.get(9)).toBe(true);
   });
 
+  it("새 계정의 상세 변경은 앞 계정의 진행 중 요청을 기다리거나 그 결과로 건너뛰지 않는다", async () => {
+    const queryClient = createQueryClient();
+    let resolveFirstAdd: () => void = () => undefined;
+    vi.mocked(addFavoriteLocker)
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveFirstAdd = () => resolve();
+          }),
+      )
+      .mockResolvedValue(undefined);
+    const { result } = renderHook(() => useFavoriteLockerSession(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    let firstRequest: Promise<void> | undefined;
+    act(() => {
+      firstRequest = result.current.handleDetailFavoriteChange(
+        createLockerDetail(),
+        true,
+        false,
+      );
+    });
+    await vi.waitFor(() => expect(addFavoriteLocker).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      useAuthStore.setState({
+        accessToken: "other-token",
+        userId: 2,
+        isAuthenticated: true,
+      });
+    });
+
+    // 새 계정도 같은 보관함을 추가한다. 서버 상태는 새 계정 기준 false 다.
+    let secondRequest: Promise<void> | undefined;
+    act(() => {
+      secondRequest = result.current.handleDetailFavoriteChange(
+        createLockerDetail(),
+        true,
+        false,
+      );
+    });
+    // 앞 계정의 요청이 끝나기 전에 바로 보낸다.
+    await vi.waitFor(() => expect(addFavoriteLocker).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      resolveFirstAdd();
+      await firstRequest;
+      await secondRequest;
+    });
+    expect(addFavoriteLocker).toHaveBeenCalledTimes(2);
+  });
+
+  it("캐시 취소를 기다리던 앞 계정의 flush 가 새 계정의 대기 변경을 지우지 않는다", async () => {
+    const queryClient = createQueryClient();
+    vi.mocked(addFavoriteLocker).mockResolvedValue(undefined);
+    let resolveCancel: () => void = () => undefined;
+    const cancelSpy = vi
+      .spyOn(queryClient, "cancelQueries")
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveCancel = () => resolve();
+          }),
+      );
+    const { result } = renderHook(() => useFavoriteLockerSession(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.toggle(9, true, false);
+    });
+    let flushRequest: Promise<{ hadChanges: boolean }> | undefined;
+    act(() => {
+      flushRequest = result.current.flush();
+    });
+    await vi.waitFor(() => expect(cancelSpy).toHaveBeenCalled());
+
+    act(() => {
+      useAuthStore.setState({
+        accessToken: "other-token",
+        userId: 2,
+        isAuthenticated: true,
+      });
+    });
+    act(() => {
+      result.current.toggle(9, true, false);
+    });
+
+    await act(async () => {
+      resolveCancel();
+      await flushRequest;
+    });
+
+    expect(result.current.pending.get(9)).toBe(true);
+  });
+
   it("상세 handler는 displayed 값이 아니라 active query server snapshot으로 diff를 계산한다", async () => {
     const queryClient = createQueryClient();
     const { result } = renderHook(() => useFavoriteLockerSession(), {
