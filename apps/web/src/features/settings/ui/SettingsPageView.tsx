@@ -1,6 +1,6 @@
 import { m } from "@repo/i18n";
 import {
-  IconCircleboxPencil32,
+  IconCircleboxCamera32,
   IconSocialProvider18,
   type SocialProvider,
 } from "@repo/ui/assets/icons";
@@ -123,7 +123,7 @@ export function SettingsPageView({
                     onClick={profile.onProfileImageEditPress}
                     disabled={profile.isUpdatingProfileImage}
                   >
-                    <IconCircleboxPencil32 className={profileImageEditIcon} />
+                    <IconCircleboxCamera32 className={profileImageEditIcon} />
                   </button>
                 ) : null}
               </div>

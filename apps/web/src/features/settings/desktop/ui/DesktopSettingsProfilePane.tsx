@@ -1,6 +1,6 @@
 import { m } from "@repo/i18n";
 import {
-  IconCircleboxPencil32,
+  IconCircleboxCamera32,
   IconSocialProvider18,
 } from "@repo/ui/assets/icons";
 import { ProfileImage } from "#/entities/user/ui/profile-image/ProfileImage";
@@ -61,7 +61,7 @@ export function DesktopSettingsProfilePane({
               onClick={profileImage.openFilePicker}
               disabled={profileImage.isUpdatingProfileImage}
             >
-              <IconCircleboxPencil32 className={profileImageEditIcon} />
+              <IconCircleboxCamera32 className={profileImageEditIcon} />
             </button>
           ) : null}
         </div>
