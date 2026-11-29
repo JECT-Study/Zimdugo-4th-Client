@@ -2474,16 +2474,22 @@ export function IndexPage() {
     const presentPinCard =
       (select: SelectMapPin): SelectMapPin =>
       (pinType, id, pin, offset) => {
-        // 데스크톱은 검색 패널 옆으로 핀이 보인다. 핀을 고르면 검색을 닫고 이어 간다.
-        if (isSearchOpen) {
-          handleCloseSearch();
-        }
-
+        /*
+         * 데스크톱은 검색 패널 옆으로 핀이 보인다. 핀을 고르면 검색을 닫고 이어 간다.
+         *
+         * 바로 다른 화면으로 가는 핀(장소 핀)은 검색 칸을 먼저 되감지 않는다. 되감기가
+         * 끝난 뒤의 이동은 일반 이동이라, 바꾸기면 지금 칸만 바꾸고 앞쪽 검색 칸을 남겨
+         * 앞으로 가기가 떠난 화면과 검색을 다시 연다. 이동(`goTo`)이 시트 칸을 보고
+         * 스스로 정리하니 화면만 닫는다. 칸을 떠나면 검색도 닫힌다.
+         */
         if (!isDesktopLayout || pinType !== "LOCKER" || !pin) {
+          if (isSearchOpen) setIsSearchOpen(false);
           select(pinType, id, pin, offset);
           return;
         }
 
+        // 카드는 주소를 바꾸지 않는다. 이동이 없으니 검색 칸은 여기서 되감는다.
+        if (isSearchOpen) handleCloseSearch();
         suppressNextMapPressForMarkerInteraction();
         // 기존 핀 선택처럼 내 위치 따라가기를 끈다. 켜 두면 다음 위치 갱신에 지도가
         // 내 위치로 돌아가 방금 띄운 카드가 화면 밖으로 밀린다.
@@ -2507,6 +2513,7 @@ export function IndexPage() {
     isDesktopLayout,
     isSearchOpen,
     handleCloseSearch,
+    setIsSearchOpen,
     suppressNextMapPressForMarkerInteraction,
     mapCamera.focusOn,
     handleIdlePinSelect,
