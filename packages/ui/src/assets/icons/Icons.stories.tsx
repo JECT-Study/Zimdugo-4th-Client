@@ -12,6 +12,7 @@ import {
   IconCaution24,
   IconCheck24,
   IconChevronLeft13,
+  IconCircleboxCamera32,
   IconCircleboxCheck32,
   IconCircleboxChevron32,
   IconCircleboxClock32,
@@ -1133,6 +1134,12 @@ const ICON_CATALOG = [
         probeTarget: "root",
         ingredients: ["IconPencil24"],
         render: () => <IconCircleboxPencil32 />,
+      },
+      {
+        name: "camera",
+        probeTarget: "root",
+        ingredients: ["IconCamera24", "Profile photo edit"],
+        render: () => <IconCircleboxCamera32 />,
       },
       {
         name: "globe",

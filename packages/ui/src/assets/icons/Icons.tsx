@@ -732,12 +732,13 @@ export function IconNavigationCrosshair24({
   className?: string;
   state?: "default" | "active" | "denied";
 }) {
+  // 지도 위 컨트롤은 한 단계 연하게 둔다(검정 gray800·형광 green500 대신).
   const fill =
     state === "active"
-      ? color.palette.green[500]
+      ? color.palette.green[600]
       : state === "denied"
         ? color.palette.gray[500]
-        : color.palette.gray[800];
+        : color.palette.gray[700];
 
   return (
     <svg
@@ -789,7 +790,8 @@ export function IconMapColorScheme24({
             ? MAP_COLOR_SCHEME_SUN_PATH
             : MAP_COLOR_SCHEME_MOON_PATH
         }
-        fill={color.palette.gray[800]}
+        // 헤더의 다른 아이콘·지도 컨트롤과 같은 무게로 한 단계 연하게 둔다.
+        fill={color.palette.gray[700]}
       />
     </svg>
   );
@@ -845,8 +847,9 @@ function IconNavigationRefresh({
   size: 20 | 24;
   state?: "default" | "active";
 }) {
+  // 지도 위 컨트롤은 한 단계 연하게 둔다(검정 gray800 대신).
   const fill =
-    state === "active" ? color.palette.gray[800] : color.palette.gray[500];
+    state === "active" ? color.palette.gray[700] : color.palette.gray[500];
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1935,6 +1938,15 @@ export function IconCircleboxPencil32({ className }: { className?: string }) {
   return (
     <CircleBox size={32} className={className} style={profileCircleStyle}>
       <IconPencil24 fill={color.palette.gray[600]} />
+    </CircleBox>
+  );
+}
+
+/** 프로필 사진 바꾸기 버튼. 사진과 관련된 동작이라 연필 대신 카메라를 쓴다. */
+export function IconCircleboxCamera32({ className }: { className?: string }) {
+  return (
+    <CircleBox size={32} className={className} style={profileCircleStyle}>
+      <IconCamera24 />
     </CircleBox>
   );
 }
