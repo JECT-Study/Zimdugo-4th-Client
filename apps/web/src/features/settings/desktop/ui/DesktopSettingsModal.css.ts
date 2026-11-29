@@ -23,12 +23,16 @@ export const nav = style({
   overflowY: "auto",
 });
 
+/**
+ * 메뉴 맨 위 "설정". 굵게 하지 않는다. 모바일은 한 화면에 굵은 제목이 머리글 하나라,
+ * 오른쪽 칸 제목(모바일 머리글에 해당)만 굵게 둔다.
+ */
 export const navTitle = style({
   margin: 0,
   padding: `${vars.spacing[4]} 10px ${vars.spacing[12]}`,
   color: vars.color.text.title,
   fontSize: vars.typography.fontSize[16],
-  fontWeight: vars.typography.fontWeight.SemiBold,
+  fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.4",
 });
 
@@ -189,11 +193,12 @@ export const profileSummaryText = style({
   minWidth: 0,
 });
 
+/** 모바일 설정의 이메일(emailText)과 같은 크기·굵기. 데스크톱이라고 강조하지 않는다. */
 export const profileEmail = style({
   overflow: "hidden",
   color: vars.color.text.title,
-  fontSize: vars.typography.fontSize[16],
-  fontWeight: vars.typography.fontWeight.SemiBold,
+  fontSize: vars.typography.fontSize[14],
+  fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.4",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
