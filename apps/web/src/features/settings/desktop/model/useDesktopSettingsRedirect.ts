@@ -18,9 +18,18 @@ export const useDesktopSettingsRedirect = () => {
   const pathname = useRouterState({
     select: (state) => stripLocalePathPrefix(state.location.pathname),
   });
+  /*
+   * 제보 작성 중 개인정보처리방침을 열면 `?returnTo=/report` 가 붙는다. 그 문서 화면의
+   * 뒤로가기가 작성 중인 제보로 되돌려 보내므로, 모달로 옮기면 그 길이 끊긴다.
+   * 돌아갈 곳이 적힌 문서는 지금 화면 그대로 둔다.
+   */
+  const hasReturnTo = useRouterState({
+    select: (state) =>
+      (state.location.search as Record<string, unknown>).returnTo !== undefined,
+  });
 
   useEffect(() => {
-    if (!isDesktopLayout) return;
+    if (!isDesktopLayout || hasReturnTo) return;
 
     const target = resolveDesktopSettingsTarget(pathname);
     if (!target) return;
@@ -33,5 +42,5 @@ export const useDesktopSettingsRedirect = () => {
       },
       replace: true,
     });
-  }, [isDesktopLayout, pathname, navigate]);
+  }, [isDesktopLayout, hasReturnTo, pathname, navigate]);
 };

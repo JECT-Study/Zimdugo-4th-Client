@@ -49,6 +49,14 @@ export const useSettingsAccount = ({
     profileImageButtonRef.current?.focus();
   }, []);
 
+  /** 확인 팝업·사진 원본 보기를 모두 닫는다. 설정을 떠날 때 다음에 다시 뜨지 않게 한다. */
+  const resetPopups = useCallback(() => {
+    setIsLogoutPopupOpen(false);
+    setIsWithdrawPopupOpen(false);
+    setPreviewImageUrl(null);
+    profileImage.setIsErrorPopupOpen(false);
+  }, [profileImage.setIsErrorPopupOpen]);
+
   const handleLogin = () => {
     // 데스크톱은 /settings 가 설정 모달 주소로 바뀌므로, 로그인을 마치면 모달로 돌아온다.
     openLogin({ navigate, returnPath: "/settings" });
@@ -96,6 +104,7 @@ export const useSettingsAccount = ({
     isWithdrawPopupOpen,
     setIsWithdrawPopupOpen,
     handleCloseImagePreview,
+    resetPopups,
     handleLogin,
     handleProfileImagePress,
     handleConfirmLogout,

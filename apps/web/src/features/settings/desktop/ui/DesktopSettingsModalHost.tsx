@@ -160,6 +160,14 @@ export function DesktopSettingsModalHost() {
   };
 
   // 4. Side effects
+  // 설정을 닫으면(뒤로가기 포함) 열어 둔 확인 팝업을 함께 닫는다. 이 호스트는 지도에
+  // 늘 붙어 있어 상태가 남고, 그대로 두면 설정을 다시 열 때 그 팝업이 함께 뜬다.
+  // 로그인 모달 때문에 잠시 내린 동안은 isOpen 이 그대로라 닫지 않는다.
+  const { resetPopups } = account;
+  useEffect(() => {
+    if (!isOpen) resetPopups();
+  }, [isOpen, resetPopups]);
+
   useEffect(() => {
     // 첫 렌더의 isDesktopLayout 은 늘 false 다. 그 값만 믿고 옮기면 데스크톱에서도
     // 모달 대신 모바일 화면으로 간다. 지금 화면 폭을 직접 확인한다.

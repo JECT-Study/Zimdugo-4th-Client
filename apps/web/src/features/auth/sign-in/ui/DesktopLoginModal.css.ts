@@ -9,8 +9,14 @@ export const content = style({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "space-between",
+  gap: vars.spacing[24],
+  minHeight: 0,
   padding: "80px 0 60px",
   boxSizing: "border-box",
+  // 창이 낮아 모달이 520px 보다 작아지면 버튼이 카드 밖으로 잘린다. 카드는 넘치는
+  // 것을 숨기므로(모서리), 이 칸이 스스로 스크롤해 모든 버튼에 닿게 한다.
+  overflowY: "auto",
+  overscrollBehavior: "contain",
 });
 
 export const closeButton = style({
@@ -20,6 +26,7 @@ export const closeButton = style({
 });
 
 export const logo = style({
+  flexShrink: 0,
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
@@ -35,5 +42,6 @@ export const logo = style({
  * max-width 는 스택이 쓰지 않는 속성이라 순서와 상관없이 걸린다.
  */
 export const loginStack = style({
+  flexShrink: 0,
   maxWidth: "313px",
 });

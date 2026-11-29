@@ -36,7 +36,25 @@ export function useFavoriteLockerSession() {
   const detailRequestVersionsRef = useRef<Map<number, number>>(new Map());
   const confirmedDetailFavoriteRef = useRef<Map<number, boolean>>(new Map());
   const authScope = getAuthQueryCacheScope(isAuthenticated, userId);
-  pendingRef.current = pending;
+  const [pendingAuthScope, setPendingAuthScope] = useState(authScope);
+
+  /*
+   * 대기 중인 변경은 그것을 만든 계정의 것이다. 계정이 바뀌면(로그아웃·다른 계정으로
+   * 로그인) 버린다. 앞 계정의 토큰은 이미 없어 그 계정으로 보낼 수 없고, 남겨 두면
+   * 다음 flush 가 새 계정의 토큰으로 앞 계정의 변경을 보낸다.
+   *
+   * 데스크톱은 지도 화면을 떠나지 않고 설정·로그인 모달에서 계정을 바꾸므로, 화면이
+   * 내려가며 상태가 사라지는 일에 기댈 수 없다. 렌더 중에 맞춰 flush 가 낡은 값을
+   * 보지 않게 한다.
+   */
+  if (pendingAuthScope !== authScope) {
+    setPendingAuthScope(authScope);
+    const emptyPending: FavoriteLockerPending = new Map();
+    setPending(emptyPending);
+    pendingRef.current = emptyPending;
+  } else {
+    pendingRef.current = pending;
+  }
 
   const awaitDetailFavoriteRequests =
     useCallback(async (): Promise<boolean> => {

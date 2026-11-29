@@ -75,6 +75,40 @@ describe("useFavoriteLockerSession", () => {
     });
   });
 
+  it("계정이 바뀌면 앞 계정의 대기 변경을 새 계정으로 보내지 않는다", async () => {
+    const queryClient = createQueryClient();
+    const { result } = renderHook(() => useFavoriteLockerSession(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.toggle(9, true, false);
+    });
+    expect(result.current.pending.get(9)).toBe(true);
+
+    // 로그아웃한 뒤 다른 계정으로 로그인한다.
+    act(() => {
+      useAuthStore.setState({
+        accessToken: null,
+        userId: null,
+        isAuthenticated: false,
+      });
+    });
+    act(() => {
+      useAuthStore.setState({
+        accessToken: "other-token",
+        userId: 2,
+        isAuthenticated: true,
+      });
+    });
+
+    expect(result.current.pending.size).toBe(0);
+    await act(async () => {
+      await result.current.flush();
+    });
+    expect(addFavoriteLocker).not.toHaveBeenCalled();
+  });
+
   it("상세 handler는 displayed 값이 아니라 active query server snapshot으로 diff를 계산한다", async () => {
     const queryClient = createQueryClient();
     const { result } = renderHook(() => useFavoriteLockerSession(), {
