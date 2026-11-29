@@ -6,8 +6,14 @@ import { OriginalImagePreview } from "#/shared/ui/OriginalImagePreview";
 /** 설정 계정 부분의 확인 팝업과 사진 원본 보기. */
 export function SettingsAccountPopups({
   account,
+  previewPortalContainer,
 }: {
   account: SettingsAccount;
+  /**
+   * 사진 원본 보기를 붙일 자리. 데스크톱 설정 모달 안에서 열 때는 그 모달을 넘긴다.
+   * 모달은 바깥을 포커스·보조 기술에서 막으므로, body 에 붙이면 닫기 버튼에 닿지 못한다.
+   */
+  previewPortalContainer?: Element | null;
 }) {
   const { profileImage } = account;
 
@@ -19,6 +25,7 @@ export function SettingsAccountPopups({
           alt={m.my_profile_image_alt()}
           closeLabel={m.my_report_detail_close()}
           onClose={account.handleCloseImagePreview}
+          portalContainer={previewPortalContainer}
         />
       ) : null}
 

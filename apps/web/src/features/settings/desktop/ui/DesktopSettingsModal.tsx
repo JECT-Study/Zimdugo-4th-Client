@@ -1,6 +1,6 @@
 import { m } from "@repo/i18n";
 import { IconNormalArrow24, IconX24 } from "@repo/ui/assets/icons";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { ProfileImage } from "#/entities/user/ui/profile-image/ProfileImage";
 import {
@@ -54,6 +54,8 @@ export interface DesktopSettingsModalProps {
   languageValue: string;
   themeValue: string;
   appVersion: string;
+  /** 모달 DOM. 사진 원본 보기처럼 모달 위에 띄울 것을 이 안에 붙이는 데 쓴다. */
+  modalRef?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -73,6 +75,7 @@ export function DesktopSettingsModal({
   languageValue,
   themeValue,
   appVersion,
+  modalRef,
 }: DesktopSettingsModalProps) {
   // 2. Derived values
   const generalItems: NavItem[] = [
@@ -123,7 +126,7 @@ export function DesktopSettingsModal({
       onOpenChange={handleOpenChange}
       className={overlay}
     >
-      <Modal>
+      <Modal ref={modalRef}>
         <Dialog className={dialog} aria-label={m.settings_title()}>
           <nav className={nav} aria-label={m.settings_title()}>
             <h2 className={navTitle}>{m.settings_title()}</h2>

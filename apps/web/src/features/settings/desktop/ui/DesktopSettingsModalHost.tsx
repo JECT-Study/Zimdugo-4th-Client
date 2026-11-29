@@ -1,6 +1,6 @@
 import { languageTag, m } from "@repo/i18n";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useMapColorSchemePreference } from "#/entities/map";
 import { MyFavoritesList } from "#/features/my/ui/MyFavoritesList";
 import { MyReportsList } from "#/features/my/ui/MyReportsList";
@@ -91,6 +91,7 @@ export function DesktopSettingsModalHost() {
   const account = useSettingsAccount({ isProfileEnabled: isOpen });
   const { preference: mapColorSchemePreference, setPreference } =
     useMapColorSchemePreference();
+  const modalRef = useRef<HTMLDivElement | null>(null);
   const noticeId = search.notice ?? null;
   const { doc: noticeDoc } = useNoticeById(
     isOpen && requestedSection === "notices" ? noticeId : null,
@@ -204,6 +205,7 @@ export function DesktopSettingsModalHost() {
         languageValue={appLanguageLabelMap[currentLanguage]}
         themeValue={getMapColorSchemeLabel(mapColorSchemePreference)}
         appVersion={import.meta.env.VITE_APP_VERSION || "1.0.0"}
+        modalRef={modalRef}
       >
         {section === "profile" ? (
           <DesktopSettingsProfilePane account={account} />
@@ -243,7 +245,10 @@ export function DesktopSettingsModalHost() {
         ) : null}
       </DesktopSettingsModal>
 
-      <SettingsAccountPopups account={account} />
+      <SettingsAccountPopups
+        account={account}
+        previewPortalContainer={modalRef.current}
+      />
     </>
   );
 }

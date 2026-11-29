@@ -7,7 +7,7 @@ import type { LegalReturnSearch } from "../model/legal-return-search";
 import { LegalDocumentBody } from "./DocumentBodies";
 import { content, header, page } from "./legal-document.css.ts";
 
-export const DOCUMENT_TYPE_TITLE: Record<DocumentType, () => string> = {
+const DOCUMENT_TYPE_TITLE: Record<DocumentType, () => string> = {
   NOTICE: () => m.settings_notice(),
   TERMS: () => m.settings_terms(),
   PRIVACY: () => m.settings_privacy(),

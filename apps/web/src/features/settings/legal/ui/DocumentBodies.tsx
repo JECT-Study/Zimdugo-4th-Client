@@ -232,7 +232,7 @@ export function NoticeListBody({
 
 // ─── 공지사항 상세 ──────────────────────────────────────────────
 
-export function NoticeDetailBody({ doc }: { doc: ClientDocumentResponse }) {
+function NoticeDetailBody({ doc }: { doc: ClientDocumentResponse }) {
   const images = (
     doc.imageUrls && doc.imageUrls.length > 0
       ? doc.imageUrls
@@ -264,9 +264,14 @@ export function NoticeDetailBody({ doc }: { doc: ClientDocumentResponse }) {
   );
 }
 
-/** 공지 번호만 알 때. 목록을 받아 와 그 번호를 찾는다(단건 API 가 없다). */
+/**
+ * 공지 번호만 알 때. 목록을 받아 와 그 번호를 찾는다(단건 API 가 없다).
+ *
+ * 번호가 없으면 조회하지 않는다. 지도 화면에 늘 붙어 있는 설정 모달도 이 훅을 쓰므로,
+ * 공지 상세를 열지 않았을 때까지 공지 목록을 받아 오면 지도에 들어올 때마다 요청이 나간다.
+ */
 export function useNoticeById(noticeId: number | null) {
-  const query = useDocuments("NOTICE");
+  const query = useDocuments("NOTICE", { enabled: noticeId != null });
   const doc =
     noticeId != null
       ? (query.data?.find((item) => item.id === noticeId) ?? null)
