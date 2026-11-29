@@ -8,7 +8,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "idle",
         sheetMode: "idle",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: null,
         hasSelectedMapPin: false,
@@ -22,7 +22,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "search",
         sheetMode: "list",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: null,
         hasSelectedMapPin: false,
@@ -36,7 +36,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "map",
         sheetMode: "list",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: null,
         hasSelectedMapPin: false,
@@ -50,7 +50,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "map",
         sheetMode: "detail",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: "placeList",
         hasSelectedMapPin: true,
@@ -64,7 +64,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "map",
         sheetMode: "detail",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: "idle",
         hasSelectedMapPin: true,
@@ -78,7 +78,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "map",
         sheetMode: "detail",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: "idle",
         hasSelectedMapPin: false,
@@ -92,7 +92,7 @@ describe("resolveMapMarkerLayer", () => {
       resolveMapMarkerLayer({
         context: "map",
         sheetMode: "detail",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: "idle",
         hasSelectedMapPin: false,
@@ -101,12 +101,12 @@ describe("resolveMapMarkerLayer", () => {
     ).toBeNull();
   });
 
-  it("검색 오버레이가 떠 있는 동안 마커 레이어를 감춘다", () => {
+  it("검색 화면이 지도를 덮는 동안 마커 레이어를 감춘다", () => {
     expect(
       resolveMapMarkerLayer({
         context: "idle",
         sheetMode: "idle",
-        isSearchOpen: true,
+        isSearchCoveringMap: true,
         searchDetailBack: null,
         mapDetailBack: null,
         hasSelectedMapPin: false,
@@ -115,12 +115,26 @@ describe("resolveMapMarkerLayer", () => {
     ).toBeNull();
   });
 
+  it("검색 화면이 지도를 덮지 않으면 열린 동안에도 홈 마커를 남긴다", () => {
+    expect(
+      resolveMapMarkerLayer({
+        context: "idle",
+        sheetMode: "idle",
+        isSearchCoveringMap: false,
+        searchDetailBack: null,
+        mapDetailBack: null,
+        hasSelectedMapPin: false,
+        selectedMapDetailPinCount: 0,
+      }),
+    ).toBe("idle");
+  });
+
   it("주소 목록 상태에서는 마커를 보이지 않는다", () => {
     expect(
       resolveMapMarkerLayer({
         context: "idle",
         sheetMode: "addressList",
-        isSearchOpen: false,
+        isSearchCoveringMap: false,
         searchDetailBack: null,
         mapDetailBack: null,
         hasSelectedMapPin: false,

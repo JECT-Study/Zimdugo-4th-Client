@@ -2474,6 +2474,11 @@ export function IndexPage() {
     const presentPinCard =
       (select: SelectMapPin): SelectMapPin =>
       (pinType, id, pin, offset) => {
+        // 데스크톱은 검색 패널 옆으로 핀이 보인다. 핀을 고르면 검색을 닫고 이어 간다.
+        if (isSearchOpen) {
+          handleCloseSearch();
+        }
+
         if (!isDesktopLayout || pinType !== "LOCKER" || !pin) {
           select(pinType, id, pin, offset);
           return;
@@ -2500,6 +2505,8 @@ export function IndexPage() {
     };
   }, [
     isDesktopLayout,
+    isSearchOpen,
+    handleCloseSearch,
     suppressNextMapPressForMarkerInteraction,
     mapCamera.focusOn,
     handleIdlePinSelect,
@@ -3424,7 +3431,7 @@ export function IndexPage() {
   const markerLayer = resolveMapMarkerLayer({
     context,
     sheetMode,
-    isSearchOpen,
+    isSearchCoveringMap: isSearchOpen && !isDesktopLayout,
     searchDetailBack,
     mapDetailBack,
     hasSelectedMapPin: selectedMapPin !== null,
@@ -3509,6 +3516,16 @@ export function IndexPage() {
         return;
       }
 
+      /*
+       * 검색 화면에서 지도를 누르면 검색을 닫는다. 데스크톱은 검색이 패널이라 지도가
+       * 보이는데, 뒤로가기 말고는 빠져나갈 길이 없었다. 모바일은 검색이 지도를 덮어
+       * 여기까지 오지 않는다.
+       */
+      if (isSearchOpen) {
+        handleCloseSearch();
+        return;
+      }
+
       // 핀 카드가 떠 있으면 지도 클릭은 카드만 닫는다.
       if (desktopPinCard) {
         setDesktopPinCard(null);
@@ -3539,6 +3556,7 @@ export function IndexPage() {
     clearNextMapPressSuppression,
     desktopPinCard,
     detailSheetSnapStage,
+    handleCloseSearch,
     isSearchOpen,
     listSheetSnapStage,
     requestDetailSheetSnap,
