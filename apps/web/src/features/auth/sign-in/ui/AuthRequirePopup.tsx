@@ -1,6 +1,7 @@
 import { m } from "@repo/i18n";
 import { Popup } from "@repo/ui/components/popup";
 import { useNavigate } from "@tanstack/react-router";
+import { openLogin } from "#/features/auth/sign-in/model/open-login";
 import { useAuthPopupStore } from "#/shared/store/authPopupStore";
 
 export function AuthRequirePopup() {
@@ -16,10 +17,7 @@ export function AuthRequirePopup() {
         label: m.auth_required_login(),
         onPress: () => {
           closePopup();
-          navigate({
-            to: "/login",
-            search: { returnPath, code: undefined },
-          });
+          openLogin({ navigate, returnPath });
         },
       }}
       secondaryAction={{

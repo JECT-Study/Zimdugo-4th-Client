@@ -1,8 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { useNavigate } from "@tanstack/react-router";
 import { authService } from "#/features/auth/sign-in/api/authService";
+import { readIsDesktopLayout } from "#/shared/hooks/useIsDesktopLayout";
+import { stripLocalePathPrefix } from "#/shared/i18n/locales";
 import { invalidatePersonalizedQueries } from "#/shared/lib/invalidate-personalized-queries";
 import { useAuthStore } from "#/shared/store/authStore";
+import { useLoginModalStore } from "#/shared/store/loginModalStore";
 import { useLoginResultStore } from "#/shared/store/loginResultStore";
 
 type Navigate = ReturnType<typeof useNavigate>;
@@ -57,6 +60,16 @@ function handleFailure(returnPath: string, navigate: Navigate) {
   }
 
   useLoginResultStore.getState().open("failure");
+
+  // 데스크톱은 지금 화면 위 로그인 모달을 다시 띄운다. 이 창에서 제공자를 다녀와
+  // /login?code=… 에 서 있으면 그 주소만 걷어 낸다(지도 위에서 모달이 뜬다).
+  if (readIsDesktopLayout()) {
+    useLoginModalStore.getState().open(returnPath);
+    if (stripLocalePathPrefix(window.location.pathname) === "/login") {
+      navigate({ to: "/", replace: true });
+    }
+    return;
+  }
 
   // 다시 로그인할 수 있도록 로그인 화면을 보여 준다. URL 에서 code 를 지워
   // 같은 결과를 다시 처리하지 않게 한다.

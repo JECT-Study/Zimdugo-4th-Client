@@ -24,6 +24,11 @@ vi.mock("@tanstack/react-router", () => ({
   }),
 }));
 
+// 데스크톱 모달로 옮기는 길은 이 테스트가 다루지 않는다. 라우터 상태 없이 렌더한다.
+vi.mock("#/features/settings/desktop/model/useDesktopSettingsRedirect", () => ({
+  useDesktopSettingsRedirect: () => undefined,
+}));
+
 vi.mock("#/features/my/hooks/useInfiniteScrollSentinel", () => ({
   useInfiniteScrollSentinel: () => vi.fn(),
 }));

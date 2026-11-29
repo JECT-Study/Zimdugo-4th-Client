@@ -1,19 +1,17 @@
 import { m } from "@repo/i18n";
-import {
-  BrandSymbolIcon,
-  BrandTextLogoLarge,
-  IconChevronLeft13,
-} from "@repo/ui/assets/icons";
+import { IconChevronLeft13 } from "@repo/ui/assets/icons";
 import {
   createFileRoute,
   redirect,
+  useNavigate,
   useRouter,
   useSearch,
 } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import { useEffect } from "react";
 import { useRedirectWhenAuthenticated } from "#/features/auth/sign-in/hooks/useRedirectWhenAuthenticated";
 import { useSocialLoginPopup } from "#/features/auth/sign-in/hooks/useSocialLoginPopup";
 import { resolveSafeReturnPath } from "#/features/auth/sign-in/model/safe-return-path";
+import { LoginBrandLogo } from "#/features/auth/sign-in/ui/LoginBrandLogo";
 import {
   loginBackButtonInlineFallbackStyle,
   loginLogoInlineFallbackStyle,
@@ -23,7 +21,9 @@ import {
 import { SocialLoginStack } from "#/features/auth/sign-in/ui/social-login-stack/SocialLoginStack";
 import { useLoginPageStyleReady } from "#/features/auth/sign-in/ui/useLoginPageStyleReady";
 import { createNoIndexNoFollowHead } from "#/features/seo/model/robots-meta";
+import { useIsDesktopLayout } from "#/shared/hooks/useIsDesktopLayout";
 import { useAuthStore } from "#/shared/store/authStore";
+import { useLoginModalStore } from "#/shared/store/loginModalStore";
 import { backButton, backIcon, loginStack, logo, page } from "./-login.css.ts";
 
 export const Route = createFileRoute("/login")({
@@ -63,34 +63,24 @@ export const Route = createFileRoute("/login")({
   },
 });
 
-const symbolFrameStyle = {
-  width: "90px",
-  height: "90px",
-  transform: "rotate(-18.64deg)",
-  aspectRatio: "1 / 1",
-} satisfies CSSProperties;
-
-const symbolSlotStyle = {
-  width: "114px",
-  height: "114px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-} satisfies CSSProperties;
-
-const wordmarkStyle = {
-  display: "block",
-  width: "158px",
-  height: "28px",
-} satisfies CSSProperties;
-
 function LoginPage() {
-  const { code, returnPath } = useSearch({ from: "/login" });
+  const { code, popupId, returnPath } = useSearch({ from: "/login" });
   const { isStyleReady, isStyleTimedOut } = useLoginPageStyleReady();
+  const navigate = useNavigate();
+  const isDesktopLayout = useIsDesktopLayout();
 
   // beforeLoad가 다시 실행되지 않는 뒤로가기·bfcache 복원 경로까지 막는다.
   // OAuth 콜백 처리 중에는 useLoginResultHandler가 이동을 담당하므로 비활성화한다.
   useRedirectWhenAuthenticated({ returnPath, isEnabled: !code });
+
+  // 데스크톱에서 /login 을 직접 열면 지도 위 로그인 모달로 옮긴다. 소셜 로그인 결과가
+  // 돌아온 주소(code, popupId)는 이 화면이 처리해야 하므로 그대로 둔다.
+  useEffect(() => {
+    if (!isDesktopLayout || code || popupId) return;
+
+    useLoginModalStore.getState().open(returnPath);
+    void navigate({ to: "/", replace: true });
+  }, [isDesktopLayout, code, popupId, returnPath, navigate]);
 
   // 소셜 로그인 콜백으로 돌아온 경우, UI를 숨겨 화면 깜빡임 방지 (Hydration 에러 방지를 위해 구조는 유지)
   const isProcessing = !!code;
@@ -145,14 +135,7 @@ function LoginPageContent({
         className={logo}
         style={applyFallbackStyle ? loginLogoInlineFallbackStyle : undefined}
       >
-        <div style={symbolSlotStyle}>
-          <div style={symbolFrameStyle}>
-            <BrandSymbolIcon width={90} height={90} />
-          </div>
-        </div>
-        <div style={wordmarkStyle}>
-          <BrandTextLogoLarge />
-        </div>
+        <LoginBrandLogo />
       </div>
       <SocialLoginStack
         className={loginStack}

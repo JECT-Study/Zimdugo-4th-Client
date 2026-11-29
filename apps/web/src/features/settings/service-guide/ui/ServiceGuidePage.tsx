@@ -3,13 +3,11 @@ import { useBackNavigation } from "#/shared/hooks/useBackNavigation";
 import markerIconUrl from "../assets/icon-marker.svg";
 import reportIconUrl from "../assets/icon-report.svg";
 import searchIconUrl from "../assets/icon-search.svg";
+import type { ServiceGuideContentProps } from "./ServiceGuideContent";
 import { ServiceGuidePageView } from "./ServiceGuidePageView";
 
-export function ServiceGuidePage() {
-  // 1. Hooks
-  const handleBack = useBackNavigation("/settings");
-
-  // 2. Derived values
+/** 서비스 안내 본문에 넣을 문구. 모바일 페이지와 데스크톱 설정 모달이 같이 쓴다. */
+export const getServiceGuideContentProps = (): ServiceGuideContentProps => {
   const steps = [
     {
       title: m.service_guide_step_search_title(),
@@ -63,19 +61,28 @@ export function ServiceGuidePage() {
     },
   ];
 
+  return {
+    introTitle: m.service_guide_intro_title(),
+    introDescription: m.service_guide_intro_description(),
+    steps,
+    checklistTitle: m.service_guide_checklist_title(),
+    checklistItems,
+    faqTitle: m.service_guide_faq_title(),
+    faqItems,
+    notice: m.service_guide_notice(),
+  };
+};
+
+export function ServiceGuidePage() {
+  // 1. Hooks
+  const handleBack = useBackNavigation("/settings");
+
   // 6. JSX return
   return (
     <ServiceGuidePageView
       title={m.settings_service_guide()}
       onBack={handleBack}
-      introTitle={m.service_guide_intro_title()}
-      introDescription={m.service_guide_intro_description()}
-      steps={steps}
-      checklistTitle={m.service_guide_checklist_title()}
-      checklistItems={checklistItems}
-      faqTitle={m.service_guide_faq_title()}
-      faqItems={faqItems}
-      notice={m.service_guide_notice()}
+      {...getServiceGuideContentProps()}
     />
   );
 }

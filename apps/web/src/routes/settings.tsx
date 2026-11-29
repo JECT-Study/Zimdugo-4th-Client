@@ -1,36 +1,29 @@
-import { languageTag, m } from "@repo/i18n";
-import { Popup } from "@repo/ui/components/popup";
-import { useQueryClient } from "@tanstack/react-query";
+import { languageTag } from "@repo/i18n";
 import {
   createFileRoute,
   Outlet,
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
 import { useMapColorSchemePreference } from "#/entities/map";
-import { useUser } from "#/entities/user/hooks/useUser";
-import { authService } from "#/features/auth/sign-in/api/authService";
-import { useProfileImageChange } from "#/features/my/hooks/useProfileImageChange";
 import { createNoIndexNoFollowHead } from "#/features/seo/model/robots-meta";
-import { resolveSocialProviders } from "#/features/settings/lib/resolve-social-providers";
+import { useDesktopSettingsRedirect } from "#/features/settings/desktop/model/useDesktopSettingsRedirect";
+import { useSettingsAccount } from "#/features/settings/model/useSettingsAccount";
 import { useSettingsStyleReady } from "#/features/settings/model/useSettingsStyleReady";
 import { getMapColorSchemeLabel } from "#/features/settings/ui/MapColorSchemeSettingList";
+import { SettingsAccountPopups } from "#/features/settings/ui/SettingsAccountPopups";
 import { SettingsPageView } from "#/features/settings/ui/SettingsPageView";
 import {
   SettingsHeaderSkeleton,
   SettingsSkeleton,
   SettingsSkeletonFrame,
 } from "#/features/settings/ui/SettingsRouteSkeleton";
-import { useAuth } from "#/shared/hooks/useAuth";
 import { useBackNavigation } from "#/shared/hooks/useBackNavigation";
 import { BASE_LOCALE, stripLocalePathPrefix } from "#/shared/i18n/locales";
-import { removePersonalizedQueries } from "#/shared/lib/invalidate-personalized-queries";
 import {
   appLanguageLabelMap,
   normalizeLanguage,
 } from "#/shared/store/language";
-import { OriginalImagePreview } from "#/shared/ui/OriginalImagePreview";
 
 export const Route = createFileRoute("/settings")({
   head: createNoIndexNoFollowHead,
@@ -40,8 +33,6 @@ export const Route = createFileRoute("/settings")({
 export function SettingsPage() {
   // 1. Hooks
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { isAuthenticated, logout } = useAuth();
   const { preference: mapColorSchemePreference } =
     useMapColorSchemePreference();
   const currentLanguageLabel =
@@ -51,80 +42,23 @@ export function SettingsPage() {
     select: (state) =>
       stripLocalePathPrefix(state.location.pathname) === "/settings",
   });
-  const { data: profile, isPending: isProfilePending } = useUser(
-    isAuthenticated && isSettingsRoot,
-  );
-  const {
-    isErrorPopupOpen,
-    setIsErrorPopupOpen,
-    errorMessage,
-    fileInputRef,
-    isUpdatingProfileImage,
-    openFilePicker,
-    handleFileChange,
-  } = useProfileImageChange();
-  const [isLogoutPopupOpen, setIsLogoutPopupOpen] = useState(false);
-  const [isWithdrawPopupOpen, setIsWithdrawPopupOpen] = useState(false);
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
-  const profileImageButtonRef = useRef<HTMLButtonElement | null>(null);
-  const handleCloseImagePreview = useCallback(() => {
-    setPreviewImageUrl(null);
-    profileImageButtonRef.current?.focus();
-  }, []);
+  const account = useSettingsAccount({ isProfileEnabled: isSettingsRoot });
+  // 하위 화면(/settings/*)도 이 라우트 아래라 여기서 한 번에 처리한다.
+  useDesktopSettingsRedirect();
 
   // 2. Derived values
   const { isStyleReady } = useSettingsStyleReady({ enabled: isSettingsRoot });
-  const isProfileReady = !isAuthenticated || !isProfilePending;
-  const profileEmail = isAuthenticated
-    ? (profile?.email ?? "")
-    : m.my_guest_label();
-
-  // 3. Event handlers
-  const handleConfirmWithdraw = async () => {
-    try {
-      await authService.withdraw();
-      removePersonalizedQueries(queryClient);
-      navigate({ to: "/", replace: true });
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.error("Failed to withdraw account:", error);
-      }
-      alert(m.settings_withdraw_failed());
-    }
-  };
-
-  const handleConfirmLogout = () => {
-    void logout();
-  };
-
-  const handleLogin = () => {
-    void navigate({
-      to: "/login",
-      search: { returnPath: "/settings", code: undefined },
-    });
-  };
-
-  const handleProfileImagePress = () => {
-    if (!isAuthenticated) {
-      handleLogin();
-      return;
-    }
-
-    if (profile?.profileImageUrl) {
-      setPreviewImageUrl(profile.profileImageUrl);
-    }
-  };
 
   // 5. Early returns
   if (!isSettingsRoot) {
     return <Outlet />;
   }
 
-  if (!isStyleReady || !isProfileReady) {
+  if (!isStyleReady || !account.isProfileReady) {
     return (
       <SettingsSkeletonFrame>
         <SettingsHeaderSkeleton />
-        <SettingsSkeleton showProfile isGuest={!isAuthenticated} />
+        <SettingsSkeleton showProfile isGuest={account.isGuest} />
       </SettingsSkeletonFrame>
     );
   }
@@ -144,79 +78,31 @@ export function SettingsPage() {
         onTermsPress={() => navigate({ to: "/settings/terms" })}
         onPrivacyPress={() => navigate({ to: "/settings/privacy" })}
         onWithdrawPress={
-          isAuthenticated ? () => setIsWithdrawPopupOpen(true) : undefined
+          account.isGuest
+            ? undefined
+            : () => account.setIsWithdrawPopupOpen(true)
         }
         profile={{
-          isGuest: !isAuthenticated,
-          email: profileEmail,
-          providers: isAuthenticated
-            ? resolveSocialProviders(profile?.providers)
-            : [],
-          profileImageUrl: profile?.profileImageUrl,
-          isUpdatingProfileImage,
-          fileInputRef,
-          profileImageButtonRef,
-          onProfileImagePress: handleProfileImagePress,
-          onProfileImageEditPress: openFilePicker,
+          isGuest: account.isGuest,
+          email: account.email,
+          providers: account.providers,
+          profileImageUrl: account.profileImageUrl,
+          isUpdatingProfileImage: account.profileImage.isUpdatingProfileImage,
+          fileInputRef: account.profileImage.fileInputRef,
+          profileImageButtonRef: account.profileImageButtonRef,
+          onProfileImagePress: account.handleProfileImagePress,
+          onProfileImageEditPress: account.profileImage.openFilePicker,
           onFileChange: (event) => {
-            void handleFileChange(event);
+            void account.profileImage.handleFileChange(event);
           },
           onFavoritesPress: () => navigate({ to: "/my/favorites" }),
           onReportsPress: () => navigate({ to: "/my/reports" }),
-          onLogin: handleLogin,
-          onLogout: () => setIsLogoutPopupOpen(true),
+          onLogin: account.handleLogin,
+          onLogout: () => account.setIsLogoutPopupOpen(true),
         }}
       />
 
-      {previewImageUrl ? (
-        <OriginalImagePreview
-          images={[previewImageUrl]}
-          alt={m.my_profile_image_alt()}
-          closeLabel={m.my_report_detail_close()}
-          onClose={handleCloseImagePreview}
-        />
-      ) : null}
-
-      <Popup
-        isOpen={isLogoutPopupOpen}
-        onOpenChange={setIsLogoutPopupOpen}
-        titleText={m.my_logout_confirm_title()}
-        primaryAction={{
-          label: m.common_yes(),
-          onPress: handleConfirmLogout,
-        }}
-        secondaryAction={{
-          label: m.common_no(),
-          onPress: () => setIsLogoutPopupOpen(false),
-        }}
-      />
-
-      <Popup
-        isOpen={isErrorPopupOpen}
-        onOpenChange={setIsErrorPopupOpen}
-        titleText={errorMessage}
-        primaryAction={{
-          label: m.common_confirm(),
-          onPress: () => setIsErrorPopupOpen(false),
-        }}
-      />
-
-      <Popup
-        isOpen={isWithdrawPopupOpen}
-        onOpenChange={setIsWithdrawPopupOpen}
-        titleText={m.settings_withdraw_title()}
-        helperText={m.settings_withdraw_desc()}
-        primaryAction={{
-          label: m.settings_withdraw_confirm(),
-          onPress: () => {
-            void handleConfirmWithdraw();
-          },
-        }}
-        secondaryAction={{
-          label: m.settings_withdraw_cancel(),
-          onPress: () => setIsWithdrawPopupOpen(false),
-        }}
-      />
+      <SettingsAccountPopups account={account} />
     </>
   );
 }
