@@ -58,7 +58,16 @@ const getRequestUrl = (config: InternalAxiosRequestConfig): string => {
   return `${baseURL}${requestPath}`;
 };
 
-apiClient.interceptors.request.use((config) => {
+/**
+ * 요청을 처음 보낼 때 로그인해 있던 사용자. 401 재시도는 같은 설정으로 다시 보내므로
+ * 처음 값이 그대로 남는다.
+ */
+type AuthTrackedRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  _sentAsUserId?: number | null;
+};
+
+apiClient.interceptors.request.use((config: AuthTrackedRequestConfig) => {
   if (
     shouldBlockServerRelativeApiRequest({
       isServer: typeof window === "undefined",
@@ -84,7 +93,12 @@ apiClient.interceptors.request.use((config) => {
     config.headers.set("Accept-Language", acceptLanguage);
   }
 
-  const token = useAuthStore.getState().getAccessToken();
+  const authState = useAuthStore.getState();
+  if (config._sentAsUserId === undefined) {
+    config._sentAsUserId = authState.userId;
+  }
+
+  const token = authState.getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -94,7 +108,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config as
+      | AuthTrackedRequestConfig
+      | undefined;
 
     if (
       error.response?.status === 401 &&
@@ -107,6 +123,17 @@ apiClient.interceptors.response.use(
       try {
         const authData = await authService.refresh();
         useAuthStore.getState().setAuth(authData);
+
+        /*
+         * 그사이 다른 계정으로 로그인했으면 갱신된 토큰은 새 계정의 것이다. 앞 계정이
+         * 보낸 요청(즐겨찾기 변경 등)을 그 토큰으로 다시 보내면 새 계정에 반영된다.
+         * 처음 보낸 사용자와 다르면 다시 보내지 않고 실패로 돌려준다.
+         */
+        const sentAsUserId = originalRequest._sentAsUserId;
+        if (sentAsUserId != null && authData.userId !== sentAsUserId) {
+          return Promise.reject(error);
+        }
+
         originalRequest.headers.Authorization = `Bearer ${authData.accessToken}`;
         return apiClient(originalRequest);
       } catch {
