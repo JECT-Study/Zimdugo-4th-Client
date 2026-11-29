@@ -28,6 +28,9 @@ export function LoginResultModal() {
     failure: {
       titleText: m.login_result_failure_title(),
     },
+    logout: {
+      titleText: m.logout_result_success_title(),
+    },
   };
 
   if (!type) return null;

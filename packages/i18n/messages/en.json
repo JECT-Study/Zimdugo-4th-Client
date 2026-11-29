@@ -430,6 +430,7 @@
   "common_cancel": "Cancel",
   "login_result_success_title": "Signed in successfully",
   "login_result_failure_title": "Sign-in failed",
+  "logout_result_success_title": "Signed out",
   "home_my_location_aria": "Go to my location",
   "home_map_dark_mode_aria": "Switch map to dark mode",
   "home_map_light_mode_aria": "Switch map to light mode",

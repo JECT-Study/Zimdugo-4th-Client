@@ -1,10 +1,13 @@
 import { create } from "zustand";
 
+/** 로그인·로그아웃 결과 알림. 로그아웃도 로그인과 같은 팝업으로 알린다. */
+type LoginResultType = "success" | "failure" | "logout";
+
 interface LoginResultState {
   isOpen: boolean;
-  type: "success" | "failure" | null;
+  type: LoginResultType | null;
   onCloseCallback?: () => void;
-  open: (type: "success" | "failure", onCloseCallback?: () => void) => void;
+  open: (type: LoginResultType, onCloseCallback?: () => void) => void;
   close: () => void;
   forceClose: () => void;
 }

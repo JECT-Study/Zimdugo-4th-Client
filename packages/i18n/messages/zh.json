@@ -430,6 +430,7 @@
   "common_cancel": "取消",
   "login_result_success_title": "登录成功",
   "login_result_failure_title": "登录失败",
+  "logout_result_success_title": "已退出登录",
   "home_my_location_aria": "移动到我的位置",
   "home_map_dark_mode_aria": "将地图切换为深色模式",
   "home_map_light_mode_aria": "将地图切换为浅色模式",
