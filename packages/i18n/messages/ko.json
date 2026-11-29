@@ -430,6 +430,7 @@
   "common_cancel": "취소",
   "login_result_success_title": "로그인이 확인되었습니다",
   "login_result_failure_title": "로그인에 실패했습니다",
+  "logout_result_success_title": "로그아웃되었습니다",
   "home_my_location_aria": "내 위치로 이동",
   "home_map_dark_mode_aria": "지도 다크 모드로 전환",
   "home_map_light_mode_aria": "지도 라이트 모드로 전환",

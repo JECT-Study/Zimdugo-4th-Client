@@ -430,6 +430,7 @@
   "common_cancel": "キャンセル",
   "login_result_success_title": "ログインしました",
   "login_result_failure_title": "ログインに失敗しました",
+  "logout_result_success_title": "ログアウトしました",
   "home_my_location_aria": "現在地へ移動",
   "home_map_dark_mode_aria": "地図をダークモードに切り替える",
   "home_map_light_mode_aria": "地図をライトモードに切り替える",
