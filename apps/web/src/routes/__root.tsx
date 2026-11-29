@@ -15,6 +15,7 @@ import { AppContainer } from "@repo/ui/components/layout/app-container";
 import { AppShell } from "@repo/ui/components/layout/app-shell";
 import { useRedirectWhenUnauthenticated } from "#/features/auth/sign-in/hooks/useRedirectWhenUnauthenticated";
 import { AuthRequirePopup } from "#/features/auth/sign-in/ui/AuthRequirePopup";
+import { DesktopLoginModal } from "#/features/auth/sign-in/ui/DesktopLoginModal";
 import { LoginResultModal } from "#/features/auth/sign-in/ui/LoginResultModal";
 import { usePushDevice } from "#/features/locker-timer/hooks/usePushDevice";
 import {
@@ -346,6 +347,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ReactQueryDevtools buttonPosition="bottom-left" />
         <Scripts />
         <AuthRequirePopup />
+        <DesktopLoginModal />
         <LoginResultModal />
         <Analytics />
       </body>

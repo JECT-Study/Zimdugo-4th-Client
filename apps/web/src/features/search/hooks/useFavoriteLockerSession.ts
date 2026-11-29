@@ -36,7 +36,39 @@ export function useFavoriteLockerSession() {
   const detailRequestVersionsRef = useRef<Map<number, number>>(new Map());
   const confirmedDetailFavoriteRef = useRef<Map<number, boolean>>(new Map());
   const authScope = getAuthQueryCacheScope(isAuthenticated, userId);
-  pendingRef.current = pending;
+  const [pendingAuthScope, setPendingAuthScope] = useState(authScope);
+  /**
+   * 지금 로그인한 계정 범위. 비동기 요청은 시작할 때의 값을 들고 있다가, 보내기 전과
+   * 결과를 반영하기 전에 이 값과 비교한다. 그 사이 계정이 바뀌었으면 손대지 않는다.
+   * API 인터셉터는 보내는 순간의 토큰을 쓰므로, 비교하지 않으면 앞 계정의 변경이
+   * 새 계정 이름으로 나간다.
+   */
+  const authScopeRef = useRef(authScope);
+  authScopeRef.current = authScope;
+
+  /*
+   * 대기 중인 변경은 그것을 만든 계정의 것이다. 계정이 바뀌면(로그아웃·다른 계정으로
+   * 로그인) 버린다. 앞 계정의 토큰은 이미 없어 그 계정으로 보낼 수 없고, 남겨 두면
+   * 다음 flush 가 새 계정의 토큰으로 앞 계정의 변경을 보낸다.
+   *
+   * 데스크톱은 지도 화면을 떠나지 않고 설정·로그인 모달에서 계정을 바꾸므로, 화면이
+   * 내려가며 상태가 사라지는 일에 기댈 수 없다. 렌더 중에 맞춰 flush 가 낡은 값을
+   * 보지 않게 한다.
+   */
+  if (pendingAuthScope !== authScope) {
+    setPendingAuthScope(authScope);
+    const emptyPending: FavoriteLockerPending = new Map();
+    setPending(emptyPending);
+    pendingRef.current = emptyPending;
+    // 상세 요청의 줄 세우기·확정값도 계정마다 따로 둔다. 새 계정의 요청이 앞 계정의
+    // 진행 중 요청을 기다리거나, 앞 계정의 응답으로 확정값을 읽으면 안 된다.
+    // 앞 계정의 요청은 새 맵에 자기 것이 없어 정리 단계에서 아무것도 지우지 않는다.
+    detailRequestChainsRef.current = new Map();
+    detailRequestVersionsRef.current = new Map();
+    confirmedDetailFavoriteRef.current = new Map();
+  } else {
+    pendingRef.current = pending;
+  }
 
   const awaitDetailFavoriteRequests =
     useCallback(async (): Promise<boolean> => {
@@ -73,6 +105,7 @@ export function useFavoriteLockerSession() {
 
   const flush = useCallback(async (): Promise<{ hadChanges: boolean }> => {
     const currentPending = pendingRef.current;
+    const flushAuthScope = authScopeRef.current;
     const detailFlushPromise = awaitDetailFavoriteRequests();
 
     if (!isAuthenticated || accessToken == null || currentPending.size === 0) {
@@ -104,6 +137,13 @@ export function useFavoriteLockerSession() {
       ),
     );
 
+    // 응답을 기다리는 사이 계정이 바뀌었으면, 지금 대기 변경과 캐시는 새 계정의 것이다.
+    // 앞 계정의 결과로 지우거나 되돌리지 않는다.
+    if (authScopeRef.current !== flushAuthScope) {
+      await detailFlushPromise;
+      return { hadChanges: true };
+    }
+
     const succeededLockerIds: number[] = [];
     const failedLockerIds: number[] = [];
 
@@ -127,6 +167,12 @@ export function useFavoriteLockerSession() {
           cancelFavoriteQueryCaches(queryClient, lockerId, authScope),
         ),
       );
+
+      // 캐시 취소를 기다리는 사이에도 계정이 바뀔 수 있다. 바뀌었으면 반영하지 않는다.
+      if (authScopeRef.current !== flushAuthScope) {
+        await detailFlushPromise;
+        return { hadChanges: true };
+      }
 
       for (const lockerId of succeededLockerIds) {
         const nextFavorite = pendingSnapshot.get(lockerId);
@@ -216,6 +262,7 @@ export function useFavoriteLockerSession() {
         confirmedDetailFavoriteRef.current.set(lockerId, serverFavorite);
       }
 
+      const requestAuthScope = authScopeRef.current;
       const request = (async () => {
         await cancelFavoriteQueryCaches(queryClient, lockerId, authScope);
 
@@ -224,6 +271,11 @@ export function useFavoriteLockerSession() {
         }
 
         await previousRequest;
+
+        // 앞 요청을 기다리는 사이 계정이 바뀌었으면 보내지 않는다.
+        if (authScopeRef.current !== requestAuthScope) {
+          return;
+        }
 
         const confirmedFavorite =
           confirmedDetailFavoriteRef.current.get(lockerId) ?? serverFavorite;
@@ -238,7 +290,10 @@ export function useFavoriteLockerSession() {
           } else {
             await removeFavoriteLocker(lockerId);
           }
-          confirmedDetailFavoriteRef.current.set(lockerId, next);
+          // 응답을 받는 사이 계정이 바뀌었으면 새 계정의 확정값에 적지 않는다.
+          if (authScopeRef.current === requestAuthScope) {
+            confirmedDetailFavoriteRef.current.set(lockerId, next);
+          }
         } catch {
           if (
             detailRequestVersionsRef.current.get(lockerId) === requestVersion

@@ -22,6 +22,8 @@ export interface ServiceGuideContentProps {
   faqTitle: string;
   faqItems: ServiceGuideFaqItem[];
   notice: string;
+  /** 바깥 여백을 부르는 쪽에서 바꿀 때 (데스크톱 설정 모달) */
+  className?: string;
 }
 
 export function ServiceGuideContent({
@@ -33,9 +35,10 @@ export function ServiceGuideContent({
   faqTitle,
   faqItems,
   notice,
+  className,
 }: ServiceGuideContentProps) {
   return (
-    <div className={content}>
+    <div className={className ? `${content} ${className}` : content}>
       <section className={section}>
         <div className={intro}>
           <h1 className={introTitle}>{title}</h1>

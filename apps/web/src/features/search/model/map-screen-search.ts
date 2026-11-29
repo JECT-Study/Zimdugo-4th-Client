@@ -3,6 +3,11 @@ import {
   parseOpenLockerDeepLinkSearch,
 } from "#/features/search/lib/open-locker-deep-link";
 import {
+  type DesktopSettingsSection,
+  parseNoticeId,
+  readDesktopSettingsSectionParam,
+} from "#/features/settings/desktop/model/desktop-settings-section";
+import {
   readSearchPlaceIdParam,
   readSearchQueryParam,
 } from "./search-url-state";
@@ -21,6 +26,10 @@ export interface MapScreenSearchParams {
   q?: string;
   /** 상세 아래 깔린 장소 목록. 장소 목록 화면 자체는 `/places/<id>` 경로다. */
   place?: number;
+  /** 데스크톱 설정 모달의 하위 페이지. 있으면 지도 위에 설정 모달을 띄운다. */
+  settings?: DesktopSettingsSection;
+  /** 설정 모달에서 연 공지 상세 번호. `settings=notices` 와 함께일 때만 읽는다. */
+  notice?: number;
 }
 
 /**
@@ -40,11 +49,18 @@ export const validateMapScreenSearch = (
     openLockerId: 1,
   });
   const { openLockerId } = parseOpenLockerDeepLinkSearch(safeSearch);
+  const settings = readDesktopSettingsSectionParam(safeSearch.settings);
+  const notice =
+    settings === "notices"
+      ? (parseNoticeId(safeSearch.notice) ?? undefined)
+      : undefined;
 
   return {
     ...options,
     ...(openLockerId !== undefined ? { openLockerId } : {}),
     q: readSearchQueryParam(safeSearch.q),
     place: readSearchPlaceIdParam(safeSearch.place),
+    ...(settings !== undefined ? { settings } : {}),
+    ...(notice !== undefined ? { notice } : {}),
   };
 };

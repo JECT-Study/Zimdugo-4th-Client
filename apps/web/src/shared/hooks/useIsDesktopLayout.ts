@@ -16,6 +16,18 @@ import { isDesktopLayoutFlagOn } from "#/shared/lib/desktop-layout-flag";
  * 늘 모바일로 그리므로, 첫 렌더부터 다르게 쓰면 하이드레이션이 갈린다.
  * (useSafeAreaInsetTop 과 같은 방식)
  */
+/**
+ * 지금 이 순간 데스크톱 레이아웃인지 바로 읽는다.
+ *
+ * 훅의 값은 첫 렌더에 false 로 시작하므로, 첫 이펙트에서 "모바일이다" 를 근거로
+ * 무언가를 해야 할 때는 이 값을 함께 본다.
+ */
+export const readIsDesktopLayout = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  isDesktopLayoutFlagOn() &&
+  window.matchMedia(desktopMediaQuery).matches;
+
 export const useIsDesktopLayout = () => {
   const [isDesktopLayout, setIsDesktopLayout] = useState(false);
 

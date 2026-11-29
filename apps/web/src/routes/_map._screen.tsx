@@ -197,6 +197,10 @@ import {
 } from "#/features/search/model/useMapSheetSession";
 import { useSearchFilters } from "#/features/search/model/useSearchFilters";
 import { useSheetStageSession } from "#/features/search/model/useSheetStageSession";
+import {
+  DesktopSettingsModalHost,
+  useOpenDesktopSettings,
+} from "#/features/settings/desktop/ui/DesktopSettingsModalHost";
 import type {
   LockerBoundsRaw,
   LockerPinItemResponse,
@@ -483,6 +487,7 @@ export function IndexPage() {
    * 카메라를 거치지 않는 직접 호출과 컨트롤 위치에만 쓴다.
    */
   const isDesktopLayout = useIsDesktopLayout();
+  const openDesktopSettings = useOpenDesktopSettings();
   /*
    * 목록 위에서 연 상세면 목록 옆에 상세 카드가 붙어 두 카드 폭이 가려진다. 레이아웃의
    * 공통 카메라와 같은 판단(주소)을 써서, 카메라를 거치지 않는 직접 호출(클러스터 확대
@@ -991,6 +996,8 @@ export function IndexPage() {
     context === "idle" &&
     sheetMode === "idle" &&
     !isSearchOpen &&
+    // 데스크톱 설정 모달의 딤 위로 올라오지 않게 한다.
+    search.settings === undefined &&
     !isLocationPopupOpen &&
     !isLocationErrorPopupOpen &&
     !isOrientationDeniedPopupOpen &&
@@ -1199,8 +1206,12 @@ export function IndexPage() {
 
   const handleWelcomeSnackbarAction = useCallback(() => {
     dismissWelcomeSnackbar();
+    if (isDesktopLayout) {
+      openDesktopSettings("service-guide");
+      return;
+    }
     void navigate({ to: "/settings/service-guide" });
-  }, [dismissWelcomeSnackbar, navigate]);
+  }, [dismissWelcomeSnackbar, isDesktopLayout, navigate, openDesktopSettings]);
 
   // 상세를 닫으면 파라미터가 사라진다. 그때 표시를 지워야 같은 보관함을 다시
   // 열었을 때 카메라를 다시 맞춘다.
@@ -3582,7 +3593,11 @@ export function IndexPage() {
     <main className={pageWrapper}>
       <HomeHeader
         profileImageUrl={user?.profileImageUrl ?? ""}
-        onProfilePress={() => navigate({ to: "/settings" })}
+        onProfilePress={() =>
+          isDesktopLayout
+            ? openDesktopSettings()
+            : navigate({ to: "/settings" })
+        }
         onLogoPress={resetSearchContext}
         mapColorScheme={mapColorScheme}
         onMapColorSchemePress={toggleMapColorScheme}
@@ -3868,6 +3883,7 @@ export function IndexPage() {
           onPress: () => setShareCopied(false),
         }}
       />
+      <DesktopSettingsModalHost />
     </main>
   );
 }
