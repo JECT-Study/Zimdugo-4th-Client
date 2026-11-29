@@ -37,6 +37,14 @@ export function useFavoriteLockerSession() {
   const confirmedDetailFavoriteRef = useRef<Map<number, boolean>>(new Map());
   const authScope = getAuthQueryCacheScope(isAuthenticated, userId);
   const [pendingAuthScope, setPendingAuthScope] = useState(authScope);
+  /**
+   * 지금 로그인한 계정 범위. 비동기 요청은 시작할 때의 값을 들고 있다가, 보내기 전과
+   * 결과를 반영하기 전에 이 값과 비교한다. 그 사이 계정이 바뀌었으면 손대지 않는다.
+   * API 인터셉터는 보내는 순간의 토큰을 쓰므로, 비교하지 않으면 앞 계정의 변경이
+   * 새 계정 이름으로 나간다.
+   */
+  const authScopeRef = useRef(authScope);
+  authScopeRef.current = authScope;
 
   /*
    * 대기 중인 변경은 그것을 만든 계정의 것이다. 계정이 바뀌면(로그아웃·다른 계정으로
@@ -91,6 +99,7 @@ export function useFavoriteLockerSession() {
 
   const flush = useCallback(async (): Promise<{ hadChanges: boolean }> => {
     const currentPending = pendingRef.current;
+    const flushAuthScope = authScopeRef.current;
     const detailFlushPromise = awaitDetailFavoriteRequests();
 
     if (!isAuthenticated || accessToken == null || currentPending.size === 0) {
@@ -121,6 +130,13 @@ export function useFavoriteLockerSession() {
           : removeFavoriteLocker(operation.lockerId),
       ),
     );
+
+    // 응답을 기다리는 사이 계정이 바뀌었으면, 지금 대기 변경과 캐시는 새 계정의 것이다.
+    // 앞 계정의 결과로 지우거나 되돌리지 않는다.
+    if (authScopeRef.current !== flushAuthScope) {
+      await detailFlushPromise;
+      return { hadChanges: true };
+    }
 
     const succeededLockerIds: number[] = [];
     const failedLockerIds: number[] = [];
@@ -234,6 +250,7 @@ export function useFavoriteLockerSession() {
         confirmedDetailFavoriteRef.current.set(lockerId, serverFavorite);
       }
 
+      const requestAuthScope = authScopeRef.current;
       const request = (async () => {
         await cancelFavoriteQueryCaches(queryClient, lockerId, authScope);
 
@@ -242,6 +259,11 @@ export function useFavoriteLockerSession() {
         }
 
         await previousRequest;
+
+        // 앞 요청을 기다리는 사이 계정이 바뀌었으면 보내지 않는다.
+        if (authScopeRef.current !== requestAuthScope) {
+          return;
+        }
 
         const confirmedFavorite =
           confirmedDetailFavoriteRef.current.get(lockerId) ?? serverFavorite;
