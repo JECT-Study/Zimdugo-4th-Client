@@ -78,7 +78,9 @@ function LoginPage() {
   useEffect(() => {
     if (!isDesktopLayout || code || popupId) return;
 
-    useLoginModalStore.getState().open(returnPath);
+    // 주소에서 온 값이라 저장할 때 내부 경로로 정리한다. 지금은 쓰는 쪽
+    // (useSocialLoginPopup)도 정리하지만, 저장된 값을 바로 이동에 쓰게 되어도 안전하게 한다.
+    useLoginModalStore.getState().open(resolveSafeReturnPath(returnPath));
     void navigate({ to: "/", replace: true });
   }, [isDesktopLayout, code, popupId, returnPath, navigate]);
 
