@@ -59,12 +59,35 @@ const getRequestUrl = (config: InternalAxiosRequestConfig): string => {
 };
 
 /**
- * 요청을 처음 보낼 때 로그인해 있던 사용자. 401 재시도는 같은 설정으로 다시 보내므로
- * 처음 값이 그대로 남는다.
+ * 요청을 처음 보낼 때의 인증 상태. 401 재시도는 같은 설정으로 다시 보내므로 처음
+ * 값이 그대로 남는다.
+ *
+ * - `_sentWithToken`: 토큰을 실어 보냈는지. 실어 보낸 요청은 그 사용자의 것이다.
+ * - `_sentAsUserId`: 그때 로그인해 있던 사용자.
  */
 type AuthTrackedRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
+  _sentWithToken?: boolean;
   _sentAsUserId?: number | null;
+};
+
+/**
+ * 401 뒤 갱신한 토큰으로 다시 보내도 되는지.
+ *
+ * 토큰 없이 보낸 요청은 다시 보낸다. 새로고침 직후에는 로그인 여부만 쿠키에 남고 토큰은
+ * 아직 없어서, 요청이 401 을 받고 갱신한 토큰으로 다시 가는 것이 세션 복구의 길이다.
+ *
+ * 토큰을 실어 보낸 요청은 같은 사용자로 갱신됐을 때만 다시 보낸다. 사용자를 모르면
+ * 다시 보내지 않는다(지금은 토큰이 있으면 늘 사용자 번호가 있지만, 모르면 막는 쪽).
+ */
+export const canRetryWithRefreshedAuth = (
+  request: Pick<AuthTrackedRequestConfig, "_sentWithToken" | "_sentAsUserId">,
+  refreshedUserId: number,
+) => {
+  if (!request._sentWithToken) return true;
+  return (
+    request._sentAsUserId != null && request._sentAsUserId === refreshedUserId
+  );
 };
 
 apiClient.interceptors.request.use((config: AuthTrackedRequestConfig) => {
@@ -94,11 +117,12 @@ apiClient.interceptors.request.use((config: AuthTrackedRequestConfig) => {
   }
 
   const authState = useAuthStore.getState();
-  if (config._sentAsUserId === undefined) {
+  const token = authState.getAccessToken();
+  if (config._sentWithToken === undefined) {
+    config._sentWithToken = token != null;
     config._sentAsUserId = authState.userId;
   }
 
-  const token = authState.getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -129,8 +153,7 @@ apiClient.interceptors.response.use(
          * 보낸 요청(즐겨찾기 변경 등)을 그 토큰으로 다시 보내면 새 계정에 반영된다.
          * 처음 보낸 사용자와 다르면 다시 보내지 않고 실패로 돌려준다.
          */
-        const sentAsUserId = originalRequest._sentAsUserId;
-        if (sentAsUserId != null && authData.userId !== sentAsUserId) {
+        if (!canRetryWithRefreshedAuth(originalRequest, authData.userId)) {
           return Promise.reject(error);
         }
 
