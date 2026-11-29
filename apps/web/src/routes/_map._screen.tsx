@@ -662,6 +662,14 @@ export function IndexPage() {
   const [desktopPinCard, setDesktopPinCard] =
     useState<DesktopPinCardState | null>(null);
   /**
+   * 검색 칸을 남겨 둔 채 핀 카드를 띄웠는지.
+   *
+   * 검색 중 핀을 누르면 검색 화면만 닫고 칸은 그대로 둔다. 카드에서 이어 가는 이동
+   * (자세히 보기·길찾기)이 시트 칸을 보고 스스로 정리해야, 앞으로 가기에 떠난 화면과
+   * 검색이 남지 않는다. 이동 없이 카드만 닫으면 그때 칸을 되감는다.
+   */
+  const pinCardKeepsSearchEntryRef = useRef(false);
+  /**
    * 핀 카드에서 연 길찾기 팝업이 가리킬 보관함. 상세에서 열면 비워 두고, 팝업은 지금
    * 보이는 상세를 쓴다.
    */
@@ -1277,6 +1285,8 @@ export function IndexPage() {
   ]);
 
   const handleOpenSearch = useCallback(() => {
+    // 남겨 둔 검색 칸이 있으면 그 칸으로 다시 연다(`pushSheetEntry` 가 같은 칸은 건너뛴다).
+    pinCardKeepsSearchEntryRef.current = false;
     clearPendingLockerDetailOpen();
 
     if (context === "map") {
@@ -2474,11 +2484,25 @@ export function IndexPage() {
     const presentPinCard =
       (select: SelectMapPin): SelectMapPin =>
       (pinType, id, pin, offset) => {
+        /*
+         * 데스크톱은 검색 패널 옆으로 핀이 보인다. 핀을 고르면 검색을 닫고 이어 간다.
+         *
+         * 바로 다른 화면으로 가는 핀(장소 핀)은 검색 칸을 먼저 되감지 않는다. 되감기가
+         * 끝난 뒤의 이동은 일반 이동이라, 바꾸기면 지금 칸만 바꾸고 앞쪽 검색 칸을 남겨
+         * 앞으로 가기가 떠난 화면과 검색을 다시 연다. 이동(`goTo`)이 시트 칸을 보고
+         * 스스로 정리하니 화면만 닫는다. 칸을 떠나면 검색도 닫힌다.
+         */
         if (!isDesktopLayout || pinType !== "LOCKER" || !pin) {
+          if (isSearchOpen) setIsSearchOpen(false);
           select(pinType, id, pin, offset);
           return;
         }
 
+        // 카드는 주소를 바꾸지 않는다. 칸은 카드에서 이어 갈 이동이 정리하도록 남긴다.
+        if (isSearchOpen) {
+          setIsSearchOpen(false);
+          pinCardKeepsSearchEntryRef.current = true;
+        }
         suppressNextMapPressForMarkerInteraction();
         // 기존 핀 선택처럼 내 위치 따라가기를 끈다. 켜 두면 다음 위치 갱신에 지도가
         // 내 위치로 돌아가 방금 띄운 카드가 화면 밖으로 밀린다.
@@ -2500,6 +2524,8 @@ export function IndexPage() {
     };
   }, [
     isDesktopLayout,
+    isSearchOpen,
+    setIsSearchOpen,
     suppressNextMapPressForMarkerInteraction,
     mapCamera.focusOn,
     handleIdlePinSelect,
@@ -2510,6 +2536,7 @@ export function IndexPage() {
 
   const handleOpenPinCardDetail = useCallback(() => {
     const card = desktopPinCard;
+    pinCardKeepsSearchEntryRef.current = false;
     setDesktopPinCard(null);
     card?.openDetail();
   }, [desktopPinCard]);
@@ -3175,6 +3202,8 @@ export function IndexPage() {
 
   const handleNavigateFromPinCard = useCallback(
     (locker: LockerDetailItem) => {
+      // 팝업 칸을 만들며 남은 검색 칸을 되감는다(시트 칸은 겹치지 않는다).
+      pinCardKeepsSearchEntryRef.current = false;
       handleOpenNavigationPopup();
       setNavigationPopupLocker(locker);
     },
@@ -3187,12 +3216,21 @@ export function IndexPage() {
    */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 주소가 바뀐 것 자체가 닫을 신호다
   useEffect(() => {
+    // 주소를 바꾼 이동이 남은 검색 칸도 정리했다.
+    pinCardKeepsSearchEntryRef.current = false;
     setDesktopPinCard(null);
   }, [mapScreenKey]);
 
   useEffect(() => {
     if (!isDesktopLayout || isSearchOpen) setDesktopPinCard(null);
   }, [isDesktopLayout, isSearchOpen]);
+
+  // 이동 없이 카드만 닫으면(지도 누름·Esc) 남겨 둔 검색 칸을 되감는다.
+  useEffect(() => {
+    if (desktopPinCard || !pinCardKeepsSearchEntryRef.current) return;
+    pinCardKeepsSearchEntryRef.current = false;
+    mapScreenNavigation.closeSheetEntry("searchOverlay");
+  }, [desktopPinCard, mapScreenNavigation.closeSheetEntry]);
 
   useEffect(() => {
     if (!desktopPinCard) return;
@@ -3424,7 +3462,7 @@ export function IndexPage() {
   const markerLayer = resolveMapMarkerLayer({
     context,
     sheetMode,
-    isSearchOpen,
+    isSearchCoveringMap: isSearchOpen && !isDesktopLayout,
     searchDetailBack,
     mapDetailBack,
     hasSelectedMapPin: selectedMapPin !== null,
@@ -3509,6 +3547,16 @@ export function IndexPage() {
         return;
       }
 
+      /*
+       * 검색 화면에서 지도를 누르면 검색을 닫는다. 데스크톱은 검색이 패널이라 지도가
+       * 보이는데, 뒤로가기 말고는 빠져나갈 길이 없었다. 모바일은 검색이 지도를 덮어
+       * 여기까지 오지 않는다.
+       */
+      if (isSearchOpen) {
+        handleCloseSearch();
+        return;
+      }
+
       // 핀 카드가 떠 있으면 지도 클릭은 카드만 닫는다.
       if (desktopPinCard) {
         setDesktopPinCard(null);
@@ -3539,6 +3587,7 @@ export function IndexPage() {
     clearNextMapPressSuppression,
     desktopPinCard,
     detailSheetSnapStage,
+    handleCloseSearch,
     isSearchOpen,
     listSheetSnapStage,
     requestDetailSheetSnap,

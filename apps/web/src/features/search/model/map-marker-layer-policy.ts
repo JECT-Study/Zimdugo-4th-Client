@@ -16,7 +16,7 @@ export type MapMarkerLayerKind =
 export const resolveMapMarkerLayer = ({
   context,
   sheetMode,
-  isSearchOpen,
+  isSearchCoveringMap,
   searchDetailBack,
   mapDetailBack,
   hasSelectedMapPin,
@@ -24,13 +24,17 @@ export const resolveMapMarkerLayer = ({
 }: {
   context: AppMapContext;
   sheetMode: SheetModeForContext;
-  isSearchOpen: boolean;
+  /**
+   * 검색 화면이 지도를 덮고 있는지. 모바일은 검색이 열리면 지도가 보이지 않아 핀을
+   * 내린다. 데스크톱은 검색이 왼쪽 패널이라 지도가 그대로 보이니 핀을 남긴다.
+   */
+  isSearchCoveringMap: boolean;
   searchDetailBack: SearchDetailBackTarget | null;
   mapDetailBack: MapDetailBack | null;
   hasSelectedMapPin: boolean;
   selectedMapDetailPinCount: number;
 }): MapMarkerLayerKind | null => {
-  if (isSearchOpen) {
+  if (isSearchCoveringMap) {
     return null;
   }
 
