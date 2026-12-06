@@ -9,8 +9,9 @@
 ## AI Development Workflow
 
 > This section is shared by Codex, Claude Code, Cursor, Gemini CLI, Antigravity, and other AI coding agents.
-> **Agent adapters** (`GEMINI.md`, `.cursor/rules/*.mdc`, etc.) may include a minimal bootstrap: point to this file, session-start reminders, and non-conflicting summaries of gstack/RTK/review steps. Do not copy full rule sets or contradict this file. When in doubt, prefer linking to a subsection here over duplicating text.
-> `CLAUDE.md` is a symlink to this file.
+> This file is the only source. Agent-specific entry files are **symlinks to it**, not copies:
+> `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.aiassistant/rules/guideline.md`.
+> Codex and Cursor read `AGENTS.md` directly. Do not add per-agent rule files with their own content; add the rule here instead.
 
 ### Source of Truth
 
@@ -37,7 +38,7 @@ Use this graph before staging or committing:
 
 ### code-review-graph
 
-MCP setup, tool table, install steps, and per-agent config paths for code-review-graph live **only in this subsection**. Agent adapters must link here — do not duplicate CRG rules or tables elsewhere.
+MCP setup, tool table, install steps, and per-agent config paths for code-review-graph live **only in this subsection**. Do not duplicate CRG rules or tables elsewhere.
 
 MCP is configured per agent via `code-review-graph install --platform all --no-instructions`.
 
@@ -95,7 +96,7 @@ For `packages/ui` component work:
 
 1. Inspect `Button` conventions first.
 2. Keep actual component directory ownership separate from Storybook information architecture.
-3. Update package exports when moving public components.
+3. When moving a public component, update the source directory, relative imports, `packages/ui/package.json` exports and the Storybook title together.
 4. Update consuming app imports immediately after file moves.
 5. Keep Storybook stories consistent with component category and avoid unnecessary explanatory copy.
 6. Verify with `pnpm exec tsc -p packages/ui/tsconfig.json --noEmit --pretty false`.
@@ -134,7 +135,8 @@ Record:
 | Package Manager | pnpm |
 | Linter / Formatter | Biome |
 | Component Dev | Storybook |
-| Date | dayjs |
+| i18n | Paraglide JS (inlang) |
+| Test | Vitest, Playwright (e2e) |
 | Utility | es-toolkit |
 | Runtime | Node.js 24 |
 | Deploy | Vercel |
@@ -455,29 +457,24 @@ PR 제목은 커밋 제목과 **같은 규칙**을 쓴다. 한국어, 타입 접
 
 ---
 
-### Branch Strategy (Git Flow)
+### Branch Strategy
+
+`develop` 없이 `main` 하나에서 작업 브랜치를 따는 방식이다.
 
 ```text
 main
-└── develop
-    ├── feat/...
-    ├── fix/...
-    ├── refactor/...
-    └── chore/...
+├── feat/...
+├── fix/...
+├── refactor/...
+├── chore/...
+├── docs/...
+└── test/...
 ```
-
-#### Branch Types
 
 | Branch | Purpose | Deploy |
 |---|---|---|
-| `main` | Production. Direct push forbidden | production |
-| `develop` | Integration. Direct push forbidden | development |
-| `feat/...` | Feature development | - |
-| `fix/...` | Bug fix | - |
-| `hotfix/...` | Urgent production fix | - |
-| `chore/...` | Build config, packages | - |
-| `docs/...` | Documentation | - |
-| `refactor/...` | Refactoring | - |
+| `main` | Production. 직접 push 금지 (force push·삭제도 막혀 있음) | production |
+| `<type>/...` | 작업 브랜치. type 은 커밋 타입과 같다 | PR 마다 Vercel preview |
 
 #### Branch Naming
 
@@ -493,21 +490,26 @@ fix/87-pagination-error
 
 #### Workflow
 
-- Feature branches → PR → `develop` (squash merge)
-- `hotfix/*` → PR → `main`
-- Merged branches must be deleted
-- PR title follows commit message format
-- Minimum 1 reviewer approval required
+- 작업 브랜치 → PR → `main`, **squash merge**
+- 머지 조건: Vercel 배포 체크 3개(`zimdugo-web`·`zimdugo-admin`·`zimdugo-storybook`) 통과. CI(`lint & test`)도 통과시킨다
+- 필수 승인 수는 0 이다. 대신 Codex·CodeRabbit 자동 리뷰 코멘트를 확인하고, 반영하거나 반영하지 않는 이유를 답한 뒤 머지한다
+- 머지된 브랜치는 GitHub 이 자동으로 지운다
+- PR 제목은 커밋 메시지 규칙을 따른다
 
-#### PR Body Template
+#### PR Body
 
-```text
-### 변경 사항
-<!-- 무엇을 변경했는지 간략히 작성 -->
+본문은 [`.github/pull_request_template.md`](.github/pull_request_template.md) 를 쓴다. 템플릿은 그 파일 하나만 고친다.
 
-### 작업 배경
-<!-- 왜 이 작업이 필요했는지 작성 -->
+#### 이슈 연결
 
-### 관련 이슈
-<!-- 관련 이슈가 있으면 링크 -->
-```
+이슈를 끝내는 PR은 본문에 `Closes #N` 을 쓴다. 머지되면 이슈가 자동으로 닫힌다.
+
+| PR 성격 | 표기 |
+|---|---|
+| 이슈를 완전히 해결 | `Closes #N` |
+| 여러 PR로 나눈 작업의 중간 단계 | `Part of #N` |
+| 참고만 하는 이슈 | `관련: #N` |
+
+- 여러 PR로 나눈 이슈는 **마지막 PR**에만 `Closes` 를 쓴다. 중간에 쓰면 일이 덜 끝난 채 닫힌다.
+- 다른 이슈를 덤으로 해결했다면 그 이슈도 `Closes` 로 적는다. 언급만 하면 열린 채 남는다.
+- 닫을 생각이 없는 이슈 번호 앞에는 `close`·`fix`·`resolve` 계열 단어를 붙이지 않는다. 커밋 메시지·본문 어디서든 자동으로 닫힌다.
