@@ -90,7 +90,13 @@ export function LockerRealtimeStatusCard({
             aria-hidden="true"
           />
         )}
+        {/*
+          카드를 연 채 오래된 수량으로 바뀌면 스크린 리더에 알린다. 분마다 바뀌는 갱신
+          문구는 되풀이해 읽히지 않도록 이 영역 밖에 둔다. status 역할(output)은 카드가
+          처음 뜰 때도 읽는 화면 낭독기가 많아 쓰지 않는다.
+        */}
         <span
+          aria-live="polite"
           className={[statusLabel, isStale ? statusLabelStale : ""]
             .filter(Boolean)
             .join(" ")}

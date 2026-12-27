@@ -181,5 +181,43 @@ describe("LockerRealtimeStatusCard", () => {
       ).toBeTruthy();
       expect(screen.queryByText("4")).toBeNull();
     });
+
+    it("안내 영역에는 제목만 두어 상태가 바뀔 때만 글자가 바뀐다", async () => {
+      render(
+        <LockerRealtimeStatusCard
+          availability={{
+            ...AVAILABILITY,
+            oldestFetchedAt: "2026-08-14T14:19:47+09:00",
+            secondsUntilStale: 180,
+            staleAt: NOW_MS + 3 * MINUTE_MS,
+          }}
+        />,
+      );
+      const announcement = screen.getByText("실시간 이용 가능");
+      expect(announcement.getAttribute("aria-live")).toBe("polite");
+      const handleTextChange = vi.fn();
+      const observer = new MutationObserver(handleTextChange);
+      observer.observe(announcement, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+
+      // 갱신 문구는 분마다 바뀌지만 안내 영역 밖이라 읽히지 않는다.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2 * MINUTE_MS);
+      });
+      expect(screen.getByText("2분 전 업데이트")).toBeTruthy();
+      expect(handleTextChange).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(MINUTE_MS);
+      });
+      // 영역이 새로 생기면 읽히지 않을 수 있어, 같은 요소의 글자가 바뀌어야 한다.
+      expect(announcement.isConnected).toBe(true);
+      expect(announcement.textContent).toBe("확인 필요");
+      expect(handleTextChange).toHaveBeenCalledTimes(1);
+      observer.disconnect();
+    });
   });
 });
