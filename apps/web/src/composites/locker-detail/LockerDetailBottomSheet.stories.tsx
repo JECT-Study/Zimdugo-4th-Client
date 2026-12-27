@@ -1,5 +1,6 @@
 import { vars } from "@repo/ui/vars";
 import type { Meta, StoryObj } from "@storybook/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { LockerDetailItem } from "#/entities/locker/model/locker-detail";
 import {
@@ -7,6 +8,12 @@ import {
   type LockerDetailSheetSnapStage,
   resolveLockerDetailSnapPoints,
 } from "./LockerDetailBottomSheet";
+
+const storyQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+});
 
 type DetailNamePattern = "full-name" | "structured";
 type RealtimeAvailabilityMode = "available" | "full" | "unavailable";
@@ -161,18 +168,20 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          width: vars.layout.designWidth,
-          height: "100dvh",
-          margin: "0 auto",
-          position: "relative",
-          overflow: "hidden",
-          backgroundColor: "#f5f5f5",
-        }}
-      >
-        <Story />
-      </div>
+      <QueryClientProvider client={storyQueryClient}>
+        <div
+          style={{
+            width: vars.layout.designWidth,
+            height: "100dvh",
+            margin: "0 auto",
+            position: "relative",
+            overflow: "hidden",
+            backgroundColor: "#f5f5f5",
+          }}
+        >
+          <Story />
+        </div>
+      </QueryClientProvider>
     ),
   ],
 } satisfies Meta<LockerDetailBottomSheetStoryArgs>;
