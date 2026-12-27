@@ -52,3 +52,25 @@ export const AllClosed: Story = {
     },
   },
 };
+
+export const Stale: Story = {
+  args: {
+    availability: {
+      isAvailable: true,
+      smallAvailableCount: 4,
+      mediumAvailableCount: 2,
+      largeAvailableCount: 0,
+      fetchedAt: "2026-12-27T14:00:00.013473",
+      oldestFetchedAt: "2026-12-27T12:00:00.482911",
+      secondsUntilStale: 0,
+      staleAt: 0,
+    },
+  },
+};
+
+export const StaleInline: Story = {
+  args: {
+    ...Stale.args,
+    variant: "inline",
+  },
+};

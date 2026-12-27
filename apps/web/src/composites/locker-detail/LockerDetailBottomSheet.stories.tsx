@@ -16,7 +16,7 @@ const storyQueryClient = new QueryClient({
 });
 
 type DetailNamePattern = "full-name" | "structured";
-type RealtimeAvailabilityMode = "available" | "full" | "unavailable";
+type RealtimeAvailabilityMode = "available" | "full" | "stale" | "unavailable";
 type StorySnapStage = Extract<
   LockerDetailSheetSnapStage,
   "full" | "half" | "mini"
@@ -90,6 +90,16 @@ const REALTIME_AVAILABILITY_FIXTURES: Record<
     largeAvailableCount: 0,
     fetchedAt: new Date().toISOString(),
   },
+  stale: {
+    isAvailable: true,
+    smallAvailableCount: 12,
+    mediumAvailableCount: 2,
+    largeAvailableCount: 0,
+    fetchedAt: "2026-12-27T14:00:00.013473",
+    oldestFetchedAt: "2026-12-27T12:00:00.482911",
+    secondsUntilStale: 0,
+    staleAt: 0,
+  },
   unavailable: null,
 };
 
@@ -158,7 +168,7 @@ const meta = {
     },
     realtimeAvailabilityMode: {
       control: "inline-radio",
-      options: ["available", "full", "unavailable"],
+      options: ["available", "full", "stale", "unavailable"],
     },
   },
   args: {
@@ -211,6 +221,13 @@ export const RealtimeFull: Story = {
   args: {
     snapStage: "half",
     realtimeAvailabilityMode: "full",
+  },
+};
+
+export const RealtimeStale: Story = {
+  args: {
+    snapStage: "half",
+    realtimeAvailabilityMode: "stale",
   },
 };
 

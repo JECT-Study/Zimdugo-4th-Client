@@ -225,6 +225,10 @@ interface LockerRealtimeAvailabilityRaw {
   mediumAvailableCount: number;
   largeAvailableCount: number;
   fetchedAt: string;
+  /** 합친 칸 가운데 가장 오래된 수집 시각. 이전 버전 서버는 주지 않는다. */
+  oldestFetchedAt?: string;
+  /** 응답을 만든 때부터 수량이 오래된 값이 되기까지 남은 초. 이전 버전 서버는 주지 않는다. */
+  secondsUntilStale?: number;
 }
 
 export interface LockerDetailRaw {

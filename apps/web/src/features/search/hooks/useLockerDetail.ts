@@ -27,7 +27,9 @@ export function useLockerDetail(params: GetLockerDetailParams | null) {
         throw new Error("Locker detail params are required.");
       }
 
-      return getLockerDetail({ ...params, signal }).then(toLockerDetailItem);
+      return getLockerDetail({ ...params, signal }).then((raw) =>
+        toLockerDetailItem(raw, Date.now()),
+      );
     },
     enabled: params != null,
   });

@@ -43,6 +43,14 @@ export const statusHeader = style({
   backgroundColor: vars.color.bg.default,
 });
 
+/**
+ * 오래된 수량은 상대 시간보다 긴 갱신 시각을 적는다. 글자가 가장 긴 영어에서도 제목과
+ * 겹치지 않는 폭이다.
+ */
+export const statusHeaderStale = style({
+  minWidth: "188px",
+});
+
 export const liveIndicator = style({
   position: "absolute",
   top: "50%",
@@ -61,6 +69,11 @@ export const statusLabel = style({
   fontWeight: vars.typography.fontWeight.SemiBold,
   lineHeight: "normal",
   whiteSpace: "nowrap",
+});
+
+/** 오래된 수량에는 라이브 점이 없어 글자를 점 자리까지 당긴다. */
+export const statusLabelStale = style({
+  left: "3px",
 });
 
 export const updatedLabel = style({
@@ -117,6 +130,16 @@ export const sizeItemState = styleVariants({
 
 export const sizeLabel = style({
   fontWeight: vars.typography.fontWeight.Regular,
+});
+
+/** 화면에는 "-" 로만 보이는 값을 스크린 리더에 말로 전한다. */
+export const visuallyHidden = style({
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
 });
 
 export const sizeValue = style({
