@@ -1,6 +1,7 @@
 import { m } from "@repo/i18n";
 import { useIsAvailabilityStale } from "#/entities/locker/hooks/useIsAvailabilityStale";
 import type { LockerRealtimeAvailability } from "#/entities/locker/model/locker-detail";
+import { useMinuteNow } from "#/shared/hooks/useMinuteNow";
 import {
   formatLastUpdatedLabel,
   formatUpdatedLabel,
@@ -43,6 +44,7 @@ export function LockerRealtimeStatusCard({
   variant = "floating",
 }: LockerRealtimeStatusCardProps) {
   // 분마다 다시 그려, 시트를 열어 둔 채로도 "방금" -> "n분 전" 과 오래됨 경계를 넘어간다.
+  const now = useMinuteNow();
   const isStale = useIsAvailabilityStale(availability);
   const checkLabel = m.locker_detail_realtime_check();
   const statusText = isStale ? checkLabel : m.locker_detail_realtime_status();
@@ -51,7 +53,7 @@ export function LockerRealtimeStatusCard({
   // 상대 시간은 기기 시계로 재서 시계가 느리면 "방금" 이 된다. 오래된 값에는 시각을 적는다.
   const updatedText = isStale
     ? formatLastUpdatedLabel(updatedAt)
-    : formatUpdatedLabel(updatedAt);
+    : formatUpdatedLabel(updatedAt, new Date(now));
   const closedLabel = m.locker_detail_realtime_full();
   const items = [
     {

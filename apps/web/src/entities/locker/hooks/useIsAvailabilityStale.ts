@@ -1,5 +1,5 @@
 import type { LockerRealtimeAvailability } from "#/entities/locker/model/locker-detail";
-import { useMinuteTick } from "#/shared/hooks/useMinuteTick";
+import { useMinuteNow } from "#/shared/hooks/useMinuteNow";
 
 /**
  * 실시간 수량이 오래돼 새 값처럼 보이면 안 되는지. 화면을 열어 둔 채 기준을 넘겨도 바뀐다.
@@ -9,9 +9,7 @@ import { useMinuteTick } from "#/shared/hooks/useMinuteTick";
 export const useIsAvailabilityStale = (
   availability: LockerRealtimeAvailability | null | undefined,
 ): boolean => {
-  useMinuteTick();
+  const now = useMinuteNow();
 
-  return (
-    availability?.staleAt !== undefined && Date.now() >= availability.staleAt
-  );
+  return availability?.staleAt !== undefined && now >= availability.staleAt;
 };
