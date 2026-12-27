@@ -117,6 +117,18 @@ describe("useLockerDetail 로 받은 실시간 수량", () => {
     expect(queryStaleCard()).toBeTruthy();
   });
 
+  it("받은 뒤 기기 시계가 받은 때보다 앞으로 돌아가면 확인 필요로 보인다", async () => {
+    vi.setSystemTime(SERVER_NOW_MS);
+    getLockerDetail.mockResolvedValue(createRaw(840));
+    await renderDetail();
+    expect(queryFreshCard()).toBeTruthy();
+
+    vi.setSystemTime(SERVER_NOW_MS - 60 * MINUTE_MS);
+    await passTime(MINUTE_MS);
+
+    expect(queryStaleCard()).toBeTruthy();
+  });
+
   it("즐겨찾기로 캐시를 고쳐 써도 오래된 수량이 새 값으로 돌아가지 않는다", async () => {
     vi.setSystemTime(SERVER_NOW_MS);
     getLockerDetail.mockResolvedValue(createRaw(840));

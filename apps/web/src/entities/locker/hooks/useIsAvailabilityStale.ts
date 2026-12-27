@@ -11,5 +11,11 @@ export const useIsAvailabilityStale = (
 ): boolean => {
   const now = useMinuteNow();
 
-  return availability?.staleAt !== undefined && now >= availability.staleAt;
+  if (availability?.staleAt === undefined) return false;
+
+  // 지금이 받은 때보다 앞서면 그사이 기기 시계가 뒤로 바뀌어 흐른 시간을 알 수 없다.
+  const receivedAt =
+    availability.staleAt - (availability.secondsUntilStale ?? 0) * 1000;
+
+  return now >= availability.staleAt || now < receivedAt;
 };
