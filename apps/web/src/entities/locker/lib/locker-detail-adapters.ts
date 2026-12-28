@@ -56,7 +56,28 @@ const normalizeImageUrls = (imageUrls: string[] | undefined): string[] => {
   }, []);
 };
 
-export const toLockerDetailItem = (raw: LockerDetailRaw): LockerDetailItem => ({
+const toRealtimeAvailability = (
+  availability: LockerDetailRaw["realtimeAvailability"],
+  receivedAt: number | undefined,
+): LockerDetailItem["realtimeAvailability"] => {
+  if (receivedAt === undefined || availability?.secondsUntilStale == null) {
+    return availability;
+  }
+
+  return {
+    ...availability,
+    staleAt: receivedAt + availability.secondsUntilStale * 1000,
+  };
+};
+
+/**
+ * @param receivedAt 이 기기가 응답을 받은 때(ms). 서버 로더처럼 화면을 그리는 기기가
+ * 받은 응답이 아니면 넘기지 않는다.
+ */
+export const toLockerDetailItem = (
+  raw: LockerDetailRaw,
+  receivedAt?: number,
+): LockerDetailItem => ({
   itemType: "LOCKER",
   lockerId: raw.lockerId,
   title: raw.lockerName,
@@ -91,5 +112,8 @@ export const toLockerDetailItem = (raw: LockerDetailRaw): LockerDetailItem => ({
   isAccurateVoted: raw.isAccurateVoted ?? false,
   isInaccurateVoted: raw.isInaccurateVoted ?? false,
   lastUpdatedLabel: formatLastUpdatedLabel(raw.updatedAt) || undefined,
-  realtimeAvailability: raw.realtimeAvailability,
+  realtimeAvailability: toRealtimeAvailability(
+    raw.realtimeAvailability,
+    receivedAt,
+  ),
 });

@@ -320,6 +320,8 @@
   "locker_detail_last_updated": "Last updated {datetime}",
   "locker_detail_realtime_status": "Live availability",
   "locker_detail_realtime_full": "Full",
+  "locker_detail_realtime_check": "Unconfirmed",
+  "locker_detail_realtime_check_aria": "Availability unconfirmed",
   "locker_detail_price_section": "Price",
   "locker_detail_size_section": "Size",
   "locker_detail_size_not_provided": "Not provided",

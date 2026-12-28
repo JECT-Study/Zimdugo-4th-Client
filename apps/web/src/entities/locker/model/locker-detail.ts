@@ -9,6 +9,15 @@ export interface LockerRealtimeAvailability {
   mediumAvailableCount: number;
   largeAvailableCount: number;
   fetchedAt: string;
+  oldestFetchedAt?: string;
+  secondsUntilStale?: number;
+  /**
+   * 수량이 오래된 값이 되는 때(기기 시계, ms). 응답을 받은 때에 남은 시간을 더한 값이다.
+   *
+   * 받은 때와 견주는 때가 같은 기기 시계라 시계가 틀려도 결과가 같다. 쿼리의
+   * dataUpdatedAt 은 즐겨찾기로 캐시를 고쳐 쓸 때마다 지금으로 바뀌어 쓰지 않는다.
+   */
+  staleAt?: number;
 }
 
 export interface LockerSummaryItem {

@@ -1,5 +1,6 @@
 import { vars } from "@repo/ui/vars";
 import type { Meta, StoryObj } from "@storybook/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { LockerDetailItem } from "#/entities/locker/model/locker-detail";
 import {
@@ -8,8 +9,14 @@ import {
   resolveLockerDetailSnapPoints,
 } from "./LockerDetailBottomSheet";
 
+const storyQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+});
+
 type DetailNamePattern = "full-name" | "structured";
-type RealtimeAvailabilityMode = "available" | "full" | "unavailable";
+type RealtimeAvailabilityMode = "available" | "full" | "stale" | "unavailable";
 type StorySnapStage = Extract<
   LockerDetailSheetSnapStage,
   "full" | "half" | "mini"
@@ -83,6 +90,16 @@ const REALTIME_AVAILABILITY_FIXTURES: Record<
     largeAvailableCount: 0,
     fetchedAt: new Date().toISOString(),
   },
+  stale: {
+    isAvailable: true,
+    smallAvailableCount: 12,
+    mediumAvailableCount: 2,
+    largeAvailableCount: 0,
+    fetchedAt: "2026-12-27T14:00:00.013473",
+    oldestFetchedAt: "2026-12-27T12:00:00.482911",
+    secondsUntilStale: 0,
+    staleAt: 0,
+  },
   unavailable: null,
 };
 
@@ -151,7 +168,7 @@ const meta = {
     },
     realtimeAvailabilityMode: {
       control: "inline-radio",
-      options: ["available", "full", "unavailable"],
+      options: ["available", "full", "stale", "unavailable"],
     },
   },
   args: {
@@ -161,18 +178,20 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          width: vars.layout.designWidth,
-          height: "100dvh",
-          margin: "0 auto",
-          position: "relative",
-          overflow: "hidden",
-          backgroundColor: "#f5f5f5",
-        }}
-      >
-        <Story />
-      </div>
+      <QueryClientProvider client={storyQueryClient}>
+        <div
+          style={{
+            width: vars.layout.designWidth,
+            height: "100dvh",
+            margin: "0 auto",
+            position: "relative",
+            overflow: "hidden",
+            backgroundColor: "#f5f5f5",
+          }}
+        >
+          <Story />
+        </div>
+      </QueryClientProvider>
     ),
   ],
 } satisfies Meta<LockerDetailBottomSheetStoryArgs>;
@@ -202,6 +221,13 @@ export const RealtimeFull: Story = {
   args: {
     snapStage: "half",
     realtimeAvailabilityMode: "full",
+  },
+};
+
+export const RealtimeStale: Story = {
+  args: {
+    snapStage: "half",
+    realtimeAvailabilityMode: "stale",
   },
 };
 

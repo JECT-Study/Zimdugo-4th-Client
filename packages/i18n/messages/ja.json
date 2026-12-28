@@ -320,6 +320,8 @@
   "locker_detail_last_updated": "最終更新 {datetime}",
   "locker_detail_realtime_status": "リアルタイム利用可",
   "locker_detail_realtime_full": "満杯",
+  "locker_detail_realtime_check": "要確認",
+  "locker_detail_realtime_check_aria": "空き状況は要確認",
   "locker_detail_price_section": "料金",
   "locker_detail_size_section": "サイズ",
   "locker_detail_size_not_provided": "未提供",

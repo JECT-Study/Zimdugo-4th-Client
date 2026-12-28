@@ -31,6 +31,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useIsAvailabilityStale } from "#/entities/locker/hooks/useIsAvailabilityStale";
 import { parseLockerDetailInfo } from "#/entities/locker/lib/parse-locker-detail-info";
 import type { LockerDetailItem } from "#/entities/locker/model/locker-detail";
 import { LockerDetailImageStrip } from "#/entities/locker/ui/detail-images";
@@ -944,6 +945,9 @@ function FullDetailContent({
   onReport: () => void;
   isReportOpen: boolean;
 }) {
+  const isAvailabilityStale = useIsAvailabilityStale(
+    locker.realtimeAvailability,
+  );
   const isPanel = variant === "panel";
   const realtimeAvailability = locker.realtimeAvailability;
   const isRealtimeAvailable = realtimeAvailability?.isAvailable === true;
@@ -961,9 +965,13 @@ function FullDetailContent({
   /*
    * 그림은 실시간 정보가 있으면 세 크기의 남은 칸을 빠짐없이 그린다(전체 칸 수를
    * 몰라도 "N칸 남음"). 그래서 그림이 있으면 실시간 카드를 두지 않아도 된다.
+   * 오래된 수량은 그림에 그리지 않으므로 카드를 두어 확인이 필요하다고 알린다.
    */
   const isRealtimeInGraphic =
-    isPanel && isRealtimeAvailable && detailInfoGraphic !== null;
+    isPanel &&
+    isRealtimeAvailable &&
+    !isAvailabilityStale &&
+    detailInfoGraphic !== null;
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const previewTriggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRootRef = useRef<HTMLDivElement | null>(null);
@@ -1089,7 +1097,9 @@ function FullDetailContent({
             {detailInfoGraphic ? (
               <LockerDetailInfoGraphic
                 info={detailInfoGraphic}
-                realtimeAvailability={locker.realtimeAvailability}
+                realtimeAvailability={
+                  isAvailabilityStale ? null : realtimeAvailability
+                }
               />
             ) : (
               <DetailInfoRow

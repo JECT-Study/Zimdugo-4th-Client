@@ -320,6 +320,8 @@
   "locker_detail_last_updated": "最近更新 {datetime}",
   "locker_detail_realtime_status": "即時可用",
   "locker_detail_realtime_full": "已滿",
+  "locker_detail_realtime_check": "需要確認",
+  "locker_detail_realtime_check_aria": "空位情況需要確認",
   "locker_detail_price_section": "價格",
   "locker_detail_size_section": "尺寸",
   "locker_detail_size_not_provided": "未提供",

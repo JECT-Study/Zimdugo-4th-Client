@@ -354,6 +354,40 @@ describe("LockerDetailScreen 상세 정보 그래픽", () => {
     ).toBeTruthy();
   });
 
+  it("오래된 수량은 그림의 남은 칸으로 그리지 않고 실시간 카드가 확인 필요로 알린다", () => {
+    const locker = {
+      ...LOCKER_DETAIL,
+      detailHelpText: "- 보관함 개수: 소형 36개 / 중형 8개",
+      realtimeAvailability: {
+        isAvailable: true,
+        smallAvailableCount: 12,
+        mediumAvailableCount: 2,
+        largeAvailableCount: 0,
+        fetchedAt: "2026-11-28T10:00:00",
+        oldestFetchedAt: "2026-11-28T08:00:00",
+        secondsUntilStale: 0,
+        staleAt: Date.now(),
+      },
+    };
+    const { rerender } = render(
+      <LockerDetailScreen locker={locker} variant="panel" />,
+    );
+
+    // 패널은 평소 그림이 실시간 카드를 대신한다. 오래된 값이면 알릴 자리가 카드뿐이다.
+    expect(
+      screen.getByRole("region", { name: "남은 칸 확인 필요" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("12/36칸 남음")).toBeNull();
+    expect(screen.getByText("36칸")).toBeTruthy();
+
+    rerender(<LockerDetailScreen locker={locker} />);
+    expect(
+      screen.getByRole("region", { name: "남은 칸 확인 필요" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("12/36칸 남음")).toBeNull();
+    expect(screen.getByText("36칸")).toBeTruthy();
+  });
+
   it("데스크톱 패널은 실시간 카드를 뺀 자리의 높이를 콘텐츠 높이에 보태지 않는다", () => {
     const locker = {
       ...LOCKER_DETAIL,
