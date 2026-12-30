@@ -4,12 +4,19 @@ declare namespace naver.maps {
   /** 초기화가 끝나면 SDK 가 한 번 호출한다. */
   let onJSContentLoaded: (() => void) | undefined;
 
+  /** 지도 위 컨트롤이 붙는 자리. 쓰는 값만 적는다. */
+  const Position: {
+    readonly BOTTOM_LEFT: number;
+    readonly BOTTOM_RIGHT: number;
+  };
+
   interface MapOptions {
     center?: LatLng | LatLngLiteral;
     zoom?: number;
     logoControl?: boolean;
     mapDataControl?: boolean;
     scaleControl?: boolean;
+    scaleControlOptions?: { position?: number };
     zoomControl?: boolean;
     draggable?: boolean;
     scrollWheel?: boolean;
