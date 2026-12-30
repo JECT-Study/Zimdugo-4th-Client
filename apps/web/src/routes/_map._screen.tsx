@@ -998,9 +998,12 @@ export function IndexPage() {
    * 첫 방문 안내는 아무것도 열려 있지 않은 홈에서만 띄운다. 시트나 검색 위에
    * 뜨면 그 화면의 하단을 가리고, 권한 팝업보다 층이 높아 딤 위로 올라온다.
    * 첫 방문은 권한을 묻는 때이기도 해서 팝업이 다 닫힌 뒤로 미룬다. 위치 복구
-   * 안내와는 같은 자리를 다투므로 그쪽이 먼저다.
+   * 안내와는 같은 자리를 다투므로 그쪽이 먼저다. 지도가 뜬 뒤에만 띄운다. 오류
+   * 안내 위에 겹치거나, 다시 시도하는 동안 잠깐 떴다 사라지지 않게 한다.
    */
   const canShowWelcomeSnackbar =
+    !isMapLoading &&
+    !hasMapError &&
     context === "idle" &&
     sheetMode === "idle" &&
     !isSearchOpen &&
@@ -3289,6 +3292,7 @@ export function IndexPage() {
   const visibleSheetKind = resolveVisibleSheetKind({
     sheetMode,
     isMapLoading,
+    hasMapError,
     isSearchOpen,
     hasDetailContent: displayedLockerDetail !== null,
   });
@@ -3897,7 +3901,10 @@ export function IndexPage() {
         onOpenChange={handleNavigationPopupOpenChange}
       />
 
-      {!isMapLoading && sheetMode === "filter" && !isSearchOpen ? (
+      {!isMapLoading &&
+      !hasMapError &&
+      sheetMode === "filter" &&
+      !isSearchOpen ? (
         <SearchFilterBottomSheet
           initialFilters={searchFilters}
           onCollapseToResults={closeSearchFilter}
@@ -3907,7 +3914,7 @@ export function IndexPage() {
         />
       ) : null}
 
-      {isSearchOpen ? (
+      {isSearchOpen && !hasMapError ? (
         <SearchOverlay
           initialQuery={searchDraft}
           searchCoordinates={searchCoordinates}
