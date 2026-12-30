@@ -5,7 +5,7 @@ import {
   IconX24,
 } from "@repo/ui/assets/icons";
 import { Skeleton } from "@repo/ui/components/feedback/skeleton";
-import { SearchField } from "@repo/ui/components/search-field";
+import { SearchFieldTrigger } from "@repo/ui/components/search-field-trigger";
 import {
   type CSSProperties,
   type MouseEvent,
@@ -94,11 +94,7 @@ const fallbackLabelInlineStyle: CSSProperties = {
 const isHomeSearchBarStyleReady = (element: HTMLElement) => {
   const style = window.getComputedStyle(element);
 
-  return (
-    style.display === "flex" &&
-    style.flexDirection === "column" &&
-    style.minHeight === "48px"
-  );
+  return style.display === "flex" && style.minHeight === "48px";
 };
 
 const HOME_SEARCH_BAR_STYLE_PROBES: StyleReadyProbe[] = [
@@ -125,6 +121,7 @@ export function HomeSearchBar({
       probes: HOME_SEARCH_BAR_STYLE_PROBES,
     },
   );
+
   const handleOpenSearch = () => {
     onOpenSearch();
   };
@@ -203,21 +200,17 @@ export function HomeSearchBar({
             </button>
           ) : null}
           <div className={searchInputFrame}>
-            <SearchField
+            <SearchFieldTrigger
               className={[
                 searchField,
                 isSearchContextActive ? searchFieldWithClose : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
-              variant="searchHome"
-              searchIconPlacement="left"
+              label={m.search_input_aria()}
               placeholder={m.search_placeholder()}
-              aria-label={m.search_input_aria()}
               value={isSearchContextActive ? searchQuery : ""}
-              textTone={isSearchContextActive ? "on" : "auto"}
-              isReadOnly
-              onFocus={handleOpenSearch}
+              onClick={handleOpenSearch}
             />
             {isSearchContextActive ? (
               <button

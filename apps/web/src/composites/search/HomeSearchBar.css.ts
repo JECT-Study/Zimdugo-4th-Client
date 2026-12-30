@@ -106,17 +106,17 @@ globalStyle(`${leadingBackButton} svg`, {
 
 export const searchField = style({
   display: "flex",
-  flexDirection: "column",
   width: "100%",
   minHeight: "48px",
 });
 
+/** 오른쪽 닫기 버튼 자리. 검색창 자체 여백을 순서와 상관없이 이기도록 명시도를 높인다. */
 export const searchFieldWithClose = style({
-  position: "relative",
-});
-
-globalStyle(`${searchFieldWithClose} > div`, {
-  paddingRight: "52px",
+  selectors: {
+    "&&": {
+      paddingRight: "52px",
+    },
+  },
 });
 
 export const closeButton = style({
