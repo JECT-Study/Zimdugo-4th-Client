@@ -55,9 +55,9 @@ describe("resolveMobileSettingsPath", () => {
 describe("지도 주소의 설정 파라미터", () => {
   it("모르는 하위 페이지 값은 버린다", () => {
     expect(readDesktopSettingsSectionParam("billing")).toBeUndefined();
-    expect(validateMapScreenSearch({ settings: "billing" })).not.toHaveProperty(
-      "settings",
-    );
+    expect(
+      validateMapScreenSearch({ settings: "billing" }).settings,
+    ).toBeUndefined();
   });
 
   it("공지 번호는 공지사항을 볼 때만 남긴다", () => {
@@ -65,7 +65,7 @@ describe("지도 주소의 설정 파라미터", () => {
       validateMapScreenSearch({ settings: "notices", notice: "3" }),
     ).toMatchObject({ settings: "notices", notice: 3 });
     expect(
-      validateMapScreenSearch({ settings: "terms", notice: "3" }),
-    ).not.toHaveProperty("notice");
+      validateMapScreenSearch({ settings: "terms", notice: "3" }).notice,
+    ).toBeUndefined();
   });
 });

@@ -11,7 +11,8 @@ const parseNoticesSearch = (search: Record<string, unknown>): NoticesSearch => {
       : typeof search.id === "string" && /^\d+$/.test(search.id)
         ? Number(search.id)
         : undefined;
-  return id !== undefined ? { id } : {};
+  // 키를 빼면 라우터가 검증 전 값을 그대로 남긴다.
+  return { id };
 };
 
 export const Route = createFileRoute("/settings/notices")({
