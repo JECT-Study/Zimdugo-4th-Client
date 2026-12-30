@@ -48,6 +48,7 @@ import {
   PageTransitionContentBoundary,
   PageTransitionOverlay,
 } from "#/shared/ui/PageTransitionOverlay";
+import { RouteErrorComponent } from "#/shared/ui/RouteError";
 import { mapAppContainer } from "./_map.css";
 
 const GTM_CONTAINER_ID = import.meta.env.VITE_GTM_CONTAINER_ID;
@@ -267,6 +268,7 @@ export const Route = createRootRouteWithContext<{
   },
   shellComponent: RootDocument,
   notFoundComponent: NotFoundComponent,
+  errorComponent: RouteErrorComponent,
 });
 
 function RootDocument({ children }: { children: ReactNode }) {

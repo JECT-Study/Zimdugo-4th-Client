@@ -38,13 +38,16 @@ export interface MapScreenSearchParams {
  * 상세의 펼침(`detailSnap`)과 좌표(`focusLat/Lng`)는 앱 안 딥링크(`openLockerId`)가
  * 없어도 읽는다. 구 딥링크는 서버가 `/lockers/164?detailSnap=full&…` 로 옮기므로,
  * 딥링크 파서처럼 `openLockerId` 가 있을 때만 읽으면 옵션이 버려진다.
+ *
+ * 버린 값도 키를 `undefined` 로 남긴다. 라우터는 검증 전 값 위에 이 결과를 덮어쓰므로,
+ * 키를 빼면 거른 값이 그대로 화면까지 간다.
  */
 export const validateMapScreenSearch = (
   search: Record<string, unknown> | undefined,
 ): MapScreenSearchParams => {
   const safeSearch = search || {};
   // 옵션 검증만 빌려 쓴다. 보관함 번호는 아래에서 따로 읽는다.
-  const { openLockerId: _ignored, ...options } = parseOpenLockerDeepLinkSearch({
+  const { detailSnap, focusLat, focusLng } = parseOpenLockerDeepLinkSearch({
     ...safeSearch,
     openLockerId: 1,
   });
@@ -56,11 +59,13 @@ export const validateMapScreenSearch = (
       : undefined;
 
   return {
-    ...options,
-    ...(openLockerId !== undefined ? { openLockerId } : {}),
+    openLockerId,
+    detailSnap,
+    focusLat,
+    focusLng,
     q: readSearchQueryParam(safeSearch.q),
     place: readSearchPlaceIdParam(safeSearch.place),
-    ...(settings !== undefined ? { settings } : {}),
-    ...(notice !== undefined ? { notice } : {}),
+    settings,
+    notice,
   };
 };

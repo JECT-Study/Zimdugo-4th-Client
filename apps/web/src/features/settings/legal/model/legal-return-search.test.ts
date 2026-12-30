@@ -18,6 +18,16 @@ describe("legal-return-search", () => {
     ).toEqual({});
   });
 
+  it("거른 외부 URL 을 라우터가 되살리지 못하게 키를 남긴다", () => {
+    const raw = { returnTo: "https://evil.example", step: "2" };
+
+    // 라우터는 검증 전 값 위에 검증 결과를 덮어쓴다.
+    expect({ ...raw, ...parseLegalReturnSearch(raw) }).toStrictEqual({
+      returnTo: undefined,
+      step: undefined,
+    });
+  });
+
   it("buildLegalReturnSearch는 step 2일 때만 step을 포함한다", () => {
     expect(buildLegalReturnSearch("/report", 2)).toEqual({
       returnTo: "/report",

@@ -384,4 +384,23 @@ export const profileButton = style({
       boxShadow: `0 0 0 2px ${vars.color.focus}`,
     },
   },
+  "@media": {
+    [desktopMediaQuery]: desktopPillButton,
+  },
 });
+
+/*
+ * 프로필은 그림자와 바탕을 버튼이 아니라 안의 아이콘·사진이 그린다. 알약 안에서는 옆
+ * 버튼들처럼 평평하게 두고, 마우스를 올리면 버튼 바탕이 비치게 한다.
+ */
+globalStyle(
+  `${desktopLayoutFlagSelector} ${profileButton}:not([aria-busy="true"]) > *`,
+  {
+    "@media": {
+      [desktopMediaQuery]: {
+        backgroundColor: "transparent",
+        boxShadow: "none",
+      },
+    },
+  },
+);

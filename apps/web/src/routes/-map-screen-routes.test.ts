@@ -118,8 +118,26 @@ describe("validateMapScreenSearch", () => {
   });
 
   it("상세 경로의 검색 값에 openLockerId 를 덧붙이지 않는다", () => {
-    expect(validateMapScreenSearch({ detailSnap: "full" })).not.toHaveProperty(
-      "openLockerId",
+    expect(
+      validateMapScreenSearch({ detailSnap: "full" }).openLockerId,
+    ).toBeUndefined();
+  });
+
+  it("거른 값도 키를 남겨 라우터가 원래 값을 되살리지 못하게 한다", () => {
+    const raw = {
+      openLockerId: "abc",
+      detailSnap: "wide",
+      focusLat: "x",
+      focusLng: "y",
+      place: "z",
+      settings: "account",
+      notice: "1",
+    };
+
+    // 라우터는 검증 전 값 위에 검증 결과를 덮어쓴다.
+    const merged = { ...raw, ...validateMapScreenSearch(raw) };
+    expect(Object.values(merged).every((value) => value === undefined)).toBe(
+      true,
     );
   });
 

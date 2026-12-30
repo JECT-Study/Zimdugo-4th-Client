@@ -196,7 +196,9 @@ export function NaverMapCanvas({
           center: new maps.LatLng(bootstrapCenter.lat, bootstrapCenter.lng),
           zoom: restoredViewport?.zoom ?? initialZoomRef.current,
           zoomControl: false,
+          // 오른쪽 아래에는 네이버 로고만 남기고 축척은 왼쪽 아래로 뗀다.
           scaleControl: true,
+          scaleControlOptions: { position: maps.Position.BOTTOM_LEFT },
           mapDataControl: false,
           // 지도 디자인툴 스타일(gl, customStyleId, background). 스타일 ID 가
           // 없으면 비어 있어 기본 스타일로 뜬다.
