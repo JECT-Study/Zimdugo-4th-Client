@@ -110,6 +110,11 @@ export const resolveMapControlBottomPx = ({
 interface ResolveVisibleSheetKindOptions {
   sheetMode: SheetModeForContext;
   isMapLoading: boolean;
+  /**
+   * 지도를 불러오지 못했는지. 오류 안내만 남기고 시트를 내린다. 주소는 그대로라
+   * 다시 시도해 지도가 뜨면 보던 시트가 돌아온다.
+   */
+  hasMapError: boolean;
   isSearchOpen: boolean;
   /** 상세 시트에 그릴 내용이 있는지. 목록 시트에는 해당 없다 */
   hasDetailContent: boolean;
@@ -132,10 +137,11 @@ interface ResolveVisibleSheetKindOptions {
 export const resolveVisibleSheetKind = ({
   sheetMode,
   isMapLoading,
+  hasMapError,
   isSearchOpen,
   hasDetailContent,
 }: ResolveVisibleSheetKindOptions): "list" | "detail" | null => {
-  if (isMapLoading || isSearchOpen) {
+  if (isMapLoading || hasMapError || isSearchOpen) {
     return null;
   }
 

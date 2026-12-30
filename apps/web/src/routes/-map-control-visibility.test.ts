@@ -279,6 +279,7 @@ describe("resolveVisibleSheetKind", () => {
   const base = {
     sheetMode: "list",
     isMapLoading: false,
+    hasMapError: false,
     isSearchOpen: false,
     hasDetailContent: false,
   } as const;
@@ -322,6 +323,18 @@ describe("resolveVisibleSheetKind", () => {
 
   it("지도가 로딩 중이면 시트가 없다", () => {
     expect(resolveVisibleSheetKind({ ...base, isMapLoading: true })).toBeNull();
+  });
+
+  it("지도를 불러오지 못하면 다시 시도 버튼을 덮지 않도록 시트가 없다", () => {
+    expect(resolveVisibleSheetKind({ ...base, hasMapError: true })).toBeNull();
+    expect(
+      resolveVisibleSheetKind({
+        ...base,
+        sheetMode: "detail",
+        hasDetailContent: true,
+        hasMapError: true,
+      }),
+    ).toBeNull();
   });
 
   it("시트를 띄우지 않는 단계는 시트가 없다", () => {
