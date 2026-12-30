@@ -147,6 +147,42 @@ const defineContextTests = () => {
     await expect(page.getByText(DETAIL_LOCKER_NAME).first()).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(`/lockers/${LOCKER_ID}`);
   });
+
+  test("검색 입력 화면을 연 채 지도가 실패하면 입력 화면을 내리고 다시 시도를 누를 수 있다", async ({
+    page,
+  }) => {
+    // 입력 화면을 열 때까지 SDK 요청을 붙들었다가 실패시킨다.
+    let failMapSdk = () => {};
+    const mapSdkFailure = new Promise<void>((resolve) => {
+      failMapSdk = resolve;
+    });
+    await page.route(MAP_SDK_URL, async (route) => {
+      await mapSdkFailure;
+      await route.abort();
+    });
+
+    const searchOverlay = page.locator("[data-search-overlay]");
+    await page.goto("/?desktop=1", { waitUntil: "commit" });
+    /*
+     * 검색 바는 포커스를 받을 때 열린다. 하이드레이션 전에 누르면 포커스만 남아 다시
+     * 눌러도 열리지 않으므로, 포커스를 풀고 누른다. 앱이 SDK 인증을 5초만 기다려서
+     * 간격을 짧게 둔다.
+     */
+    await expect(async () => {
+      if (!(await searchOverlay.isVisible())) {
+        const searchBar = page.getByLabel("검색어 입력").first();
+        await searchBar.blur({ timeout: 500 });
+        await searchBar.click({ timeout: 500 });
+      }
+      await expect(searchOverlay).toBeVisible({ timeout: 300 });
+    }).toPass({ intervals: [100] });
+    await expect(page.locator('[data-map-state="loading"]')).toBeAttached();
+
+    failMapSdk();
+
+    await expect(searchOverlay).toHaveCount(0);
+    await expectOnlyMapError(page);
+  });
 };
 
 test.describe("모바일", defineContextTests);
