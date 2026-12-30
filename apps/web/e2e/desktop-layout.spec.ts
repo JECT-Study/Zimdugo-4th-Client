@@ -156,9 +156,9 @@ const pressFirstMarker = async (page: Page) => {
     marker.dispatchEvent(new MouseEvent("click", init));
   });
 };
-/** 검색 카드의 입력창은 누르기만 하는 자리라 readonly, 타이핑은 오버레이가 받는다. */
-const homeSearchInput = (page: Page) =>
-  page.locator('input[aria-label="검색어 입력"][readonly]');
+/** 검색 카드의 검색창은 입력창처럼 보이는 버튼이고, 타이핑은 오버레이가 받는다. */
+const homeSearchTrigger = (page: Page) =>
+  page.getByRole("button", { name: "검색어 입력" });
 const overlayInput = (page: Page) =>
   searchOverlay(page).locator('input[aria-label="검색어 입력"]');
 
@@ -546,9 +546,9 @@ test.describe("데스크톱 레이아웃 플래그", () => {
       // 결과 화면의 검색 카드에는 되돌아가기 버튼이 있다. 오버레이 입력창이 이 자리에
       // 그대로 와야 열 때 튀지 않는다.
       await expect(desktopListPanel(page)).toBeVisible();
-      const cardInput = await homeSearchInput(page).boundingBox();
+      const cardInput = await homeSearchTrigger(page).boundingBox();
 
-      await homeSearchInput(page).click();
+      await homeSearchTrigger(page).click();
       await expect(overlayInput(page)).toBeVisible();
       await overlayInput(page).fill("강남");
       await expect(
@@ -563,7 +563,10 @@ test.describe("데스크톱 레이아웃 플래그", () => {
         VIEWPORT.height - DESKTOP_INSET_PX,
       );
 
-      const input = await overlayInput(page).boundingBox();
+      // 버튼은 테두리까지가 자기 크기라, 오버레이 쪽도 테두리를 그리는 상자와 견준다.
+      const input = await overlayInput(page)
+        .locator("xpath=ancestor::*[@data-rac][1]")
+        .boundingBox();
       expect(input?.x).toBe(cardInput?.x);
       expect(input?.y).toBe(cardInput?.y);
 
@@ -592,7 +595,7 @@ test.describe("데스크톱 레이아웃 플래그", () => {
       await page.goto("/");
       await waitForMapReady(page);
 
-      await homeSearchInput(page).click();
+      await homeSearchTrigger(page).click();
       await expect(overlayInput(page)).toBeVisible();
 
       const box = await searchOverlay(page).boundingBox();

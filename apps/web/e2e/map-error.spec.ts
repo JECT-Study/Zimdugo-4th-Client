@@ -163,16 +163,11 @@ const defineContextTests = () => {
 
     const searchOverlay = page.locator("[data-search-overlay]");
     await page.goto("/?desktop=1", { waitUntil: "commit" });
-    /*
-     * 검색 바는 포커스를 받을 때 열린다. 하이드레이션 전에 누르면 포커스만 남아 다시
-     * 눌러도 열리지 않으므로, 포커스를 풀고 누른다. 앱이 SDK 인증을 5초만 기다려서
-     * 간격을 짧게 둔다.
-     */
+    // 하이드레이션 전의 클릭은 묻히므로 열릴 때까지 누른다. 앱이 SDK 인증을 5초만
+    // 기다려서 간격을 짧게 둔다.
     await expect(async () => {
       if (!(await searchOverlay.isVisible())) {
-        const searchBar = page.getByLabel("검색어 입력").first();
-        await searchBar.blur({ timeout: 500 });
-        await searchBar.click({ timeout: 500 });
+        await page.getByLabel("검색어 입력").first().click({ timeout: 500 });
       }
       await expect(searchOverlay).toBeVisible({ timeout: 300 });
     }).toPass({ intervals: [100] });

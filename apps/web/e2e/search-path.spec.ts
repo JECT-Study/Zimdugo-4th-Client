@@ -132,15 +132,12 @@ const waitForMapReady = async (page: Page) => {
   await expect(page.locator('[data-map-state="ready"]')).toBeAttached();
 };
 
-/**
- * 홈 검색 바. 오버레이의 입력과 aria-label 이 같아서 readonly 여부로 가른다.
- * 홈 검색 바는 누르기만 하는 자리라 readonly 이고, 타이핑은 오버레이가 받는다.
- */
+/** 홈 검색 바. 입력창처럼 보이지만 누르면 오버레이를 여는 버튼이다. */
 const homeSearchBar = (page: Page) =>
-  page.locator('input[aria-label="검색어 입력"][readonly]');
+  page.getByRole("button", { name: "검색어 입력" });
 
 const overlaySearchInput = (page: Page) =>
-  page.locator('input[aria-label="검색어 입력"]:not([readonly])');
+  page.locator('input[aria-label="검색어 입력"]');
 
 const queryParam = (page: Page, name: string) =>
   page.evaluate(
@@ -229,6 +226,52 @@ test.describe("검색 경로", () => {
 
     await expect(homeSearchBar(page)).toBeVisible();
     await openSearchOverlay(page);
+  });
+
+  test("앱이 준비되기 전에 누른 검색 바도 준비된 뒤 다시 누르면 열리고 뒤로가기 한 번에 닫힌다", async ({
+    page,
+  }) => {
+    // 앱 스크립트를 붙들어 하이드레이션 전에 누르는 상황을 만든다.
+    let releaseScripts = () => {};
+    const scriptsReleased = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
+    });
+    await page.route("**/assets/*.js", async (route) => {
+      await scriptsReleased;
+      await route.continue();
+    });
+
+    await page.goto("/", { waitUntil: "commit" });
+    await homeSearchBar(page).click();
+    await expect(homeSearchBar(page)).toBeFocused();
+    releaseScripts();
+    await waitForMapReady(page);
+    const homeIndex = await historyIndex(page);
+    // 먼저 누른 것이 묻혔고 포커스만 남아 있어야 이 테스트가 재려는 상황이다.
+    await expect(homeSearchBar(page)).toBeFocused();
+    await expect(overlaySearchInput(page)).toBeHidden();
+
+    await homeSearchBar(page).click();
+    await expect(overlaySearchInput(page)).toBeVisible();
+    expect(await historyIndex(page)).toBe(homeIndex + 1);
+
+    await page.goBack();
+    await expect(overlaySearchInput(page)).toBeHidden();
+    expect(await historyIndex(page)).toBe(homeIndex);
+  });
+
+  test("키보드로 검색 바에 닿기만 해서는 열리지 않고 Enter 를 눌러야 열려 바로 입력할 수 있다", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await waitForMapReady(page);
+
+    await homeSearchBar(page).focus();
+    await expect(homeSearchBar(page)).toBeFocused();
+    await expect(overlaySearchInput(page)).toBeHidden();
+
+    await page.keyboard.press("Enter");
+    await expect(overlaySearchInput(page)).toBeFocused();
   });
 
   test("검색어를 넣으면 자동완성이 뜬다", async ({ page }) => {
@@ -447,7 +490,7 @@ test.describe("검색 경로", () => {
     await expect.poll(() => queryParam(page, "q")).toBeNull();
     await expect.poll(() => lockerPath(page)).not.toBeNull();
     await expect(page.getByText(lockerDetailRaw.detailInfo)).toBeVisible();
-    await expect(homeSearchBar(page)).toHaveValue("");
+    await expect(homeSearchBar(page)).toHaveText("검색어를 입력하세요");
 
     await page.getByRole("button", { name: "닫기" }).click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/");
@@ -464,7 +507,7 @@ test.describe("검색 경로", () => {
     await expect
       .poll(() => new URL(page.url()).pathname)
       .toBe(`/places/${searchItemRaw.placeId}`);
-    await expect(homeSearchBar(page)).not.toHaveValue(KEYWORD);
+    await expect(homeSearchBar(page)).not.toHaveText(KEYWORD);
 
     await searchBarBackButton(page).click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/");
@@ -600,7 +643,7 @@ test.describe("검색 경로", () => {
     await expect
       .poll(() => queryParam(page, "q"))
       .toBe(suggestItemRaw.lockerName);
-    await expect(homeSearchBar(page)).toHaveValue(suggestItemRaw.lockerName);
+    await expect(homeSearchBar(page)).toHaveText(suggestItemRaw.lockerName);
   });
 
   test("자동완성에서 장소를 고르면 검색창이 고른 장소 이름이 된다", async ({
@@ -618,7 +661,7 @@ test.describe("검색 경로", () => {
     await expect
       .poll(() => queryParam(page, "q"))
       .toBe(suggestPlaceRaw.placeName);
-    await expect(homeSearchBar(page)).toHaveValue(suggestPlaceRaw.placeName);
+    await expect(homeSearchBar(page)).toHaveText(suggestPlaceRaw.placeName);
   });
 
   /**
@@ -654,7 +697,7 @@ test.describe("검색 경로", () => {
     await expect
       .poll(() => queryParam(page, "q"))
       .toBe(suggestItemRaw.lockerName);
-    await expect(homeSearchBar(page)).toHaveValue(suggestItemRaw.lockerName);
+    await expect(homeSearchBar(page)).toHaveText(suggestItemRaw.lockerName);
   });
 
   /**
