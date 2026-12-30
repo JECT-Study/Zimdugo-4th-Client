@@ -13,15 +13,6 @@ const DEFAULT_ERROR_TEXT = "Something went wrong!";
 const settingsModal = (page: Page) =>
   page.getByRole("dialog", { name: "설정", exact: true });
 
-const isFillingViewport = (page: Page) =>
-  page.evaluate(() => {
-    const at = (x: number) =>
-      document
-        .elementFromPoint(x, window.innerHeight / 2)
-        ?.contains(document.querySelector("h1"));
-    return Boolean(at(4) && at(window.innerWidth - 4));
-  });
-
 test.use({ locale: "ko-KR" });
 
 test.beforeEach(async ({ page }) => {
@@ -68,14 +59,23 @@ test("영어 주소에서는 404 안내도 영어로 보이고 영어 홈으로 
 });
 
 test.describe("데스크톱", () => {
-  test.use({ viewport: DESKTOP_VIEWPORT });
+  // 기본 프로젝트가 휴대폰이라 창 크기만 바꾸면 앱은 여전히 휴대폰으로 보고 틀을 넓힌다.
+  test.use({
+    viewport: DESKTOP_VIEWPORT,
+    isMobile: false,
+    hasTouch: false,
+  });
 
   test("데스크톱 404 안내는 모바일 열이 아니라 화면 전체를 채운다", async ({
     page,
   }) => {
     await page.goto("/no-such-page?desktop=1");
     await expect(page.getByRole("heading")).toBeVisible();
-    expect(await isFillingViewport(page)).toBe(true);
+    expect(await page.locator("[data-status-screen]").boundingBox()).toEqual({
+      x: 0,
+      y: 0,
+      ...DESKTOP_VIEWPORT,
+    });
   });
 
   test("없는 설정 이름으로 들어오면 설정 없이 지도 화면을 보여 준다", async ({

@@ -156,15 +156,16 @@ const pressFirstMarker = async (page: Page) => {
     marker.dispatchEvent(new MouseEvent("click", init));
   });
 };
-/** SDK 가 그린 축척 글자("100m")의 왼쪽 자리. */
-const scaleLeftOf = async (page: Page) =>
-  (
-    await page
-      .locator("[data-map-state] span")
-      .filter({ hasText: /^\d+k?m$/ })
-      .first()
-      .boundingBox()
-  )?.x ?? -1;
+/** SDK 가 그린 축척("100m" 글자와 그 아래 자)의 자리. 글자를 감싼 상자를 잰다. */
+const scaleBoxOf = async (page: Page) => {
+  const box = await page
+    .locator("[data-map-state] span")
+    .filter({ hasText: /^\d+k?m$/ })
+    .first()
+    .locator("..")
+    .boundingBox();
+  return box && { left: box.x, bottomGap: VIEWPORT.height - box.y - box.height };
+};
 
 /** 검색 카드의 검색창은 입력창처럼 보이는 버튼이고, 타이핑은 오버레이가 받는다. */
 const homeSearchTrigger = (page: Page) =>
@@ -381,9 +382,12 @@ test.describe("데스크톱 레이아웃 플래그", () => {
       await expect(panel).toHaveAttribute("data-desktop-detail-panel", "beside");
       // 축척은 두 카드에 가리지 않게 오른쪽으로 비킨다.
       await expect
-        .poll(() => scaleLeftOf(page))
+        .poll(() => scaleBoxOf(page))
         // 화면 여백 16, 카드 둘, 카드 사이 12, 카드 오른쪽 16.
-        .toBe(DESKTOP_INSET_PX * 2 + DESKTOP_PANEL_WIDTH_PX * 2 + 12);
+        .toEqual({
+          left: DESKTOP_INSET_PX * 2 + DESKTOP_PANEL_WIDTH_PX * 2 + 12,
+          bottomGap: DESKTOP_INSET_PX,
+        });
       // 상세 응답 이름이 보여야 목록 항목이 아니라 상세가 그려진 것이다.
       await expect(
         panel.getByRole("heading", { name: "강남역 4번 출구 물품보관함" }),
@@ -550,14 +554,20 @@ test.describe("데스크톱 레이아웃 플래그", () => {
   }) => {
     await page.goto("/?desktop=1");
     await waitForMapReady(page);
-    await expect.poll(() => scaleLeftOf(page)).toBe(DESKTOP_INSET_PX);
+    await expect.poll(() => scaleBoxOf(page)).toEqual({
+      left: DESKTOP_INSET_PX,
+      bottomGap: DESKTOP_INSET_PX,
+    });
 
     await page.goto(`/search?q=${encodeURIComponent(KEYWORD)}&desktop=1`);
     await waitForMapReady(page);
     await expect(desktopListPanel(page)).toBeVisible();
     await expect
-      .poll(() => scaleLeftOf(page))
-      .toBe(DESKTOP_INSET_PX * 2 + DESKTOP_PANEL_WIDTH_PX);
+      .poll(() => scaleBoxOf(page))
+      .toEqual({
+        left: DESKTOP_INSET_PX * 2 + DESKTOP_PANEL_WIDTH_PX,
+        bottomGap: DESKTOP_INSET_PX,
+      });
   });
 
   test.describe("검색 오버레이", () => {

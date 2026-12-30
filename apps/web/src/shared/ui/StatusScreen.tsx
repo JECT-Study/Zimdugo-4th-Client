@@ -20,7 +20,7 @@ export function StatusScreen({
   children,
 }: StatusScreenProps) {
   return (
-    <div className={styles.root} role={role}>
+    <div className={styles.root} role={role} data-status-screen="">
       <div className={styles.content}>
         <div className={styles.message}>
           <div className={styles.heading}>
