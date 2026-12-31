@@ -4,7 +4,6 @@ import {
   DisclosureGroup,
   DisclosurePanel,
 } from "react-aria-components";
-import plusIconUrl from "../assets/icon-plus.svg";
 import {
   faqAnswer,
   faqAnswerClip,
@@ -35,13 +34,20 @@ export function ServiceGuideFaq({ items }: ServiceGuideFaqProps) {
           <h3 className={faqHeading}>
             <Button slot="trigger" className={faqTrigger}>
               <span className={faqQuestion}>{item.question}</span>
-              <img
+              <svg
                 className={faqPlusIcon}
-                src={plusIconUrl}
-                alt=""
-                width={20}
-                height={20}
-              />
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 4.5V15.5M4.5 10H15.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
             </Button>
           </h3>
           <DisclosurePanel className={faqAnswer}>

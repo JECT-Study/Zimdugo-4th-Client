@@ -62,7 +62,7 @@ export const accordionChildren = style({
   flexDirection: "column",
   width: `calc(100% - ${vars.spacing[20]})`,
   marginLeft: vars.spacing[20],
-  borderLeft: `1px solid ${vars.color.palette.gray[300]}`,
+  borderLeft: `1px solid ${vars.color.border.default}`,
 });
 
 export const placeRow = style([

@@ -22,8 +22,8 @@ const fallbackFrameStyle = {
   alignItems: "stretch",
   justifyContent: "space-evenly",
   boxSizing: "border-box",
-  background: "#ffffff",
-  borderTop: "1px solid #e6e8eb",
+  background: "var(--first-paint-surface, #ffffff)",
+  borderTop: "1px solid var(--first-paint-border, #e6e8eb)",
   zIndex: 20,
 } as const;
 

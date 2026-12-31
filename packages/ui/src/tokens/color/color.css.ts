@@ -62,6 +62,8 @@ export const DARK_FIRST_PAINT_COLORS = {
   page: darkGray[100],
   surface: darkGray[200],
   border: darkGray[300],
+  skeletonBase: darkGray[300],
+  skeletonHighlight: darkGray[400],
 } as const;
 
 const semantic = createGlobalTheme(":root", {
@@ -99,7 +101,10 @@ const semantic = createGlobalTheme(":root", {
     error: palette.red["300"],
   },
   border: {
+    /** 떠 있는 카드와 구분선의 옅은 선. 배경에 거의 묻힌다. */
+    subtle: palette.gray["200"],
     default: palette.gray["300"],
+    strong: palette.gray["400"],
     hover: palette.gray["500"],
     error: palette.red["300"],
     focus: palette.green["500"],
@@ -109,6 +114,10 @@ const semantic = createGlobalTheme(":root", {
     default: palette.gray["100"],
     surface: palette.gray["200"],
     subtle: palette.gray["300"],
+    /** 칩·보조 버튼처럼 배경 위에 얹히는 컨트롤의 바탕 */
+    control: palette.gray["200"],
+    /** 컨트롤을 누른 바탕, 시트 손잡이 */
+    strong: palette.gray["400"],
     active: palette.gray["700"],
     disable: palette.gray["500"],
     brand: {
@@ -161,7 +170,9 @@ createGlobalTheme(darkColorSchemeSelector, semantic, {
     error: palette.red["300"],
   },
   border: {
+    subtle: darkGray[300],
     default: darkGray[300],
+    strong: darkGray[400],
     hover: darkGray[500],
     error: palette.red["300"],
     focus: palette.green["500"],
@@ -171,6 +182,8 @@ createGlobalTheme(darkColorSchemeSelector, semantic, {
     default: darkGray[200],
     surface: darkGray[100],
     subtle: darkGray[300],
+    control: darkGray[300],
+    strong: darkGray[400],
     active: darkGray[400],
     disable: darkGray[500],
     brand: {
@@ -184,6 +197,10 @@ createGlobalTheme(darkColorSchemeSelector, semantic, {
 // 스크롤바와 네이티브 입력도 다크로 그리게 한다.
 globalStyle(darkColorSchemeSelector, {
   colorScheme: "dark",
+  vars: {
+    "--skeleton-base": DARK_FIRST_PAINT_COLORS.skeletonBase,
+    "--skeleton-highlight": DARK_FIRST_PAINT_COLORS.skeletonHighlight,
+  },
 });
 
 export const color = {

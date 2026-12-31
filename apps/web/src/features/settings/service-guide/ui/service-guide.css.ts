@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   compactDeviceSelector,
   layoutScale,
@@ -15,7 +16,7 @@ export const page = style({
 
 export const pageHeader = style({
   background: vars.color.bg.default,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
 });
 
 export const pageMain = style({
@@ -70,7 +71,7 @@ export const introTitle = style({
 
 export const introDescription = style({
   margin: 0,
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "21px",
@@ -83,7 +84,7 @@ export const stepList = style({
   padding: "12px 0",
   listStyle: "none",
   borderRadius: vars.radius.scale[8],
-  background: vars.color.palette.gray[100],
+  background: vars.color.bg.default,
   wordBreak: "keep-all",
   overflowWrap: "break-word",
 });
@@ -97,7 +98,7 @@ export const stepItem = style({
   boxSizing: "border-box",
   selectors: {
     "& + &": {
-      borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+      borderTop: `1px solid ${vars.color.border.subtle}`,
     },
   },
 });
@@ -129,7 +130,7 @@ export const stepTitle = style({
 });
 
 export const stepDescription = style({
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "19px",
@@ -156,7 +157,7 @@ export const checklist = style({
   margin: 0,
   padding: vars.spacing[16],
   listStyle: "none",
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  border: `1px solid ${vars.color.border.default}`,
   borderRadius: vars.radius.scale[8],
   background: vars.color.bg.default,
   wordBreak: "keep-all",
@@ -166,7 +167,7 @@ export const checklist = style({
 export const checklistItem = style({
   display: "flex",
   gap: vars.spacing[12],
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: vars.typography.lineHeight.normal,
@@ -187,7 +188,7 @@ export const faqList = style({
 
 export const faqItem = style({
   overflow: "hidden",
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  border: `1px solid ${vars.color.border.default}`,
   borderRadius: vars.radius.scale[8],
   background: vars.color.bg.default,
   selectors: {
@@ -212,7 +213,7 @@ export const faqTrigger = style({
   padding: `0 ${vars.spacing[16]}`,
   border: 0,
   background: "transparent",
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   textAlign: "left",
   cursor: "pointer",
   boxSizing: "border-box",
@@ -230,8 +231,12 @@ export const faqPlusIcon = style({
   width: "20px",
   height: "20px",
   flexShrink: 0,
+  color: "#4B5563",
   transition: "transform 160ms ease",
   selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.icon.default,
+    },
     [`${faqItem}[data-expanded] &`]: {
       transform: "rotate(45deg)",
     },
@@ -246,7 +251,7 @@ export const faqAnswer = style({
   contentVisibility: "visible",
   transition:
     "grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, opacity 160ms ease 40ms",
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: vars.typography.lineHeight.normal,
@@ -279,7 +284,7 @@ export const notice = style({
   alignItems: "center",
   gap: "10px",
   padding: `${vars.spacing[8]} ${vars.spacing[12]}`,
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  border: `1px solid ${vars.color.border.default}`,
   borderRadius: vars.radius.scale[8],
   background: vars.color.bg.default,
   boxSizing: "border-box",
@@ -289,7 +294,7 @@ export const notice = style({
 
 export const noticeText = style({
   margin: 0,
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[12],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "19px",

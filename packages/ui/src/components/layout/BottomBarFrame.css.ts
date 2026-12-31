@@ -19,7 +19,7 @@ export const frame = style({
   maxWidth: appShellMaxWidth,
   height: vars.layout.bottomNav,
   backgroundColor: vars.color.bg.default,
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+  borderTop: `1px solid ${vars.color.border.subtle}`,
   display: "flex",
   alignItems: "stretch",
   justifyContent: "space-evenly",

@@ -10,6 +10,7 @@ import {
   circleBoxRoot,
   circleBoxSize,
   iconSvgFixed,
+  markerInner,
 } from "./Icons.css.ts";
 
 const timerStop20Url = new URL(
@@ -61,7 +62,7 @@ export function IconNavigationSearch24({
   className?: string;
   tone?: "default" | "active";
 }) {
-  const fill = color.palette.gray[800];
+  const fill = color.icon.black;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -97,8 +98,7 @@ export function IconNormalSearch24({
   size?: 20 | 24;
   tone?: "default" | "active";
 }) {
-  const fill =
-    tone === "active" ? color.palette.gray[800] : color.palette.gray[600];
+  const fill = tone === "active" ? color.icon.black : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -182,7 +182,7 @@ export function IconStarOutline24({
     >
       <path
         d="M11.4127 17.76L4.35926 21.7082L5.93459 13.7799L0 8.2918L8.02704 7.34006L11.4127 0L14.7983 7.34006L22.8253 8.2918L16.8908 13.7799L18.4661 21.7082L11.4127 17.76ZM11.4127 15.468L15.6594 17.8451L14.7109 13.0717L18.284 9.7674L13.4511 9.19434L11.4127 4.77502L9.37425 9.19434L4.54132 9.7674L8.11442 13.0717L7.16594 17.8451L11.4127 15.468Z"
-        fill={color.palette.gray[500]}
+        fill={color.icon.lighten}
       />
     </svg>
   );
@@ -287,7 +287,7 @@ export function BrandTextLogoLarge({ className }: { className?: string }) {
         fontSize="32"
         letterSpacing="0"
       >
-        <tspan fill={color.palette.gray[800]}>Zim</tspan>
+        <tspan fill={color.icon.black}>Zim</tspan>
         <tspan fill={color.palette.green[500]}>DUGO</tspan>
       </text>
     </svg>
@@ -314,7 +314,7 @@ export function BrandTextLogoSmall({ className }: { className?: string }) {
         fontSize={typography.fontSize[16]}
         letterSpacing="0"
       >
-        <tspan fill={color.palette.gray[800]}>Zim</tspan>
+        <tspan fill={color.icon.black}>Zim</tspan>
         <tspan fill={color.palette.green[500]}>DUGO</tspan>
       </text>
     </svg>
@@ -395,7 +395,7 @@ export function IconX16({ className }: { className?: string }) {
     >
       <path
         d="M4 4L12 12M12 4L4 12"
-        stroke={color.palette.gray[500]}
+        stroke={color.icon.lighten}
         strokeWidth="1.6"
         strokeLinecap="round"
       />
@@ -551,7 +551,7 @@ export function IconX24({ className }: { className?: string }) {
     >
       <path
         d="M6 6L18 18M18 6L6 18"
-        stroke={color.palette.gray[500]}
+        stroke={color.icon.lighten}
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -571,9 +571,9 @@ export function IconMore24({ className }: { className?: string }) {
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
-      <circle cx="5" cy="12" r="1.5" fill={color.palette.gray[600]} />
-      <circle cx="12" cy="12" r="1.5" fill={color.palette.gray[600]} />
-      <circle cx="19" cy="12" r="1.5" fill={color.palette.gray[600]} />
+      <circle cx="5" cy="12" r="1.5" fill={color.icon.default} />
+      <circle cx="12" cy="12" r="1.5" fill={color.icon.default} />
+      <circle cx="19" cy="12" r="1.5" fill={color.icon.default} />
     </svg>
   );
 }
@@ -679,22 +679,21 @@ export function IconNormalMapPin24({
       >
         <path
           d="M18.364 17.364L12 23.7279L5.63604 17.364C2.12132 13.8492 2.12132 8.15076 5.63604 4.63604C9.15076 1.12132 14.8492 1.12132 18.364 4.63604C21.8787 8.15076 21.8787 13.8492 18.364 17.364Z"
-          fill={color.palette.gray[100]}
+          fill={color.icon.white}
         />
         <path
           d="M12 23.7279L18.364 17.364C21.8787 13.8492 21.8787 8.15076 18.364 4.63604C14.8492 1.12132 9.15076 1.12132 5.63604 4.63604C2.12132 8.15076 2.12132 13.8492 5.63604 17.364L12 23.7279ZM12 20.8995L7.05025 15.9497C4.33103 13.2304 4.33103 8.76959 7.05025 6.05025C9.76959 3.33103 14.2304 3.33103 16.9497 6.05025C19.669 8.76959 19.669 13.2304 16.9497 15.9497L12 20.8995Z"
-          fill={color.palette.gray[600]}
+          fill={color.icon.default}
         />
         <path
           d="M12 15C14.2091 15 16 13.2091 16 11C16 8.79086 14.2091 7 12 7C9.79086 7 8 8.79086 8 11C8 13.2091 9.79086 15 12 15ZM12 13C10.8954 13 10 12.1046 10 11C10 9.89543 10.8954 9 12 9C13.1046 9 14 9.89543 14 11C14 12.1046 13.1046 13 12 13Z"
-          fill={color.palette.gray[600]}
+          fill={color.icon.default}
         />
       </svg>
     );
   }
 
-  const fill =
-    state === "fill" ? color.palette.green[500] : color.palette.gray[800];
+  const fill = state === "fill" ? color.palette.green[500] : color.icon.black;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -737,8 +736,8 @@ export function IconNavigationCrosshair24({
     state === "active"
       ? color.palette.green[600]
       : state === "denied"
-        ? color.palette.gray[500]
-        : color.palette.gray[700];
+        ? color.icon.lighten
+        : color.text.content;
 
   return (
     <svg
@@ -791,7 +790,7 @@ export function IconMapColorScheme24({
             : MAP_COLOR_SCHEME_MOON_PATH
         }
         // 헤더의 다른 아이콘·지도 컨트롤과 같은 무게로 한 단계 연하게 둔다.
-        fill={color.palette.gray[700]}
+        fill={color.text.content}
       />
     </svg>
   );
@@ -804,7 +803,7 @@ export function IconNavigationNavigate24({
   className?: string;
   state?: "default" | "active";
 }) {
-  const fill = color.palette.gray[800];
+  const fill = color.icon.black;
   return state === "active" ? (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -848,8 +847,7 @@ function IconNavigationRefresh({
   state?: "default" | "active";
 }) {
   // 지도 위 컨트롤은 한 단계 연하게 둔다(검정 gray800 대신).
-  const fill =
-    state === "active" ? color.palette.gray[700] : color.palette.gray[500];
+  const fill = state === "active" ? color.text.content : color.icon.lighten;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -882,7 +880,7 @@ export function IconNavigationRefresh20({
 }
 
 export function IconDistanceRoute24({ className }: { className?: string }) {
-  const stroke = color.palette.gray[800];
+  const stroke = color.icon.black;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -915,7 +913,7 @@ export function IconNavigationClock24({
   className?: string;
   state?: "default" | "active";
 }) {
-  const fill = color.palette.gray[800];
+  const fill = color.icon.black;
   return state === "active" ? (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1066,7 +1064,7 @@ export function IconNormalWallet24({ className }: { className?: string }) {
     >
       <path
         d="M20 3H13C9.68632 3 7 5.68629 7 9.00001C7 12.3137 9.68632 15 13 15H20V17C20 17.5523 19.5523 18 19 18H1C0.44772 18 0 17.5523 0 17V1C0 0.44771 0.44772 0 1 0H19C19.5523 0 20 0.44771 20 1V3ZM13 5H21V13H13C10.7908 13 9.00002 11.2091 9.00002 9.00001C9.00002 6.79086 10.7908 5 13 5ZM13 8.00001V10H16V8.00001H13Z"
-        fill={color.palette.gray[500]}
+        fill={color.icon.lighten}
         transform="translate(2 3)"
       />
     </svg>
@@ -1087,12 +1085,12 @@ export function IconNormalCapacity24({ className }: { className?: string }) {
     >
       <path
         d="M3.24128 4.88383C3.24128 4.10666 3.5486 3.36133 4.09564 2.81179C4.64268 2.26226 5.38463 1.95353 6.15826 1.95353C6.93189 1.95353 7.67383 2.26226 8.22087 2.81179C8.76791 3.36133 9.07523 4.10666 9.07523 4.88383V6.18618C9.80901 6.18618 10.452 6.18878 11.0199 6.20571V4.88383C11.0199 3.58855 10.5077 2.34633 9.59594 1.43044C8.68421 0.514544 7.44764 0 6.15826 0C4.86887 0 3.6323 0.514544 2.72057 1.43044C1.80884 2.34633 1.29663 3.58855 1.29663 4.88383V6.20571C1.86447 6.18878 2.5075 6.18618 3.24128 6.18618V4.88383ZM1.3096 12.5378C1.35189 12.2822 1.49352 12.0539 1.70334 11.9032C1.80723 11.8286 1.92474 11.7753 2.04915 11.7463C2.17356 11.7173 2.30243 11.7132 2.42842 11.7342C2.5544 11.7552 2.67503 11.801 2.78341 11.8689C2.89179 11.9367 2.98581 12.0254 3.06008 12.1297C3.13436 12.2341 3.18745 12.3522 3.21631 12.4771C3.24518 12.6021 3.24926 12.7316 3.22832 12.8581L1.93188 20.6723C1.91094 20.7988 1.86539 20.92 1.79783 21.0289C1.73027 21.1377 1.64203 21.2322 1.53814 21.3068C1.43425 21.3814 1.31674 21.4348 1.19233 21.4637C1.06792 21.4927 0.939046 21.4968 0.813061 21.4758C0.687076 21.4548 0.56645 21.409 0.458068 21.3411C0.349687 21.2733 0.255674 21.1846 0.181396 21.0803C0.107118 20.9759 0.0540314 20.8579 0.0251658 20.7329C-0.00369989 20.6079 -0.00777834 20.4784 0.0131624 20.3519L1.3096 12.5378ZM9.88809 11.7342C10.0141 11.7131 10.143 11.7172 10.2674 11.7462C10.3918 11.7752 10.5093 11.8285 10.6132 11.9031C10.7171 11.9778 10.8054 12.0722 10.8729 12.1811C10.9405 12.29 10.986 12.4112 11.0069 12.5378L12.3033 20.3519C12.3243 20.4784 12.3202 20.6079 12.2913 20.7329C12.2625 20.8579 12.2094 20.9759 12.1351 21.0803C12.0608 21.1846 11.9668 21.2733 11.8584 21.3411C11.7501 21.409 11.6294 21.4548 11.5034 21.4758C11.3775 21.4968 11.2486 21.4927 11.1242 21.4637C10.9998 21.4348 10.8823 21.3814 10.7784 21.3068C10.6745 21.2322 10.5862 21.1377 10.5187 21.0289C10.4511 20.92 10.4056 20.7988 10.3846 20.6723L9.0882 12.8581C9.06723 12.7316 9.07129 12.6021 9.10014 12.4771C9.129 12.3521 9.18208 12.2341 9.25636 12.1297C9.33064 12.0253 9.42467 11.9367 9.53306 11.8688C9.64146 11.801 9.7621 11.7552 9.88809 11.7342Z"
-        fill={color.palette.gray[500]}
+        fill={color.icon.lighten}
         transform="translate(5.842 0)"
       />
       <path
         d="M1.73549 6.37372C2.30463 3.32621 2.58854 1.80115 3.66847 0.899926C4.7497 0 6.29245 0 9.38056 0H14.6181C17.7075 0 19.2503 0 20.3315 0.899926C21.4115 1.80115 21.6954 3.32491 22.2645 6.37372L23.2368 11.5831C24.0367 15.8705 24.4373 18.0142 23.2705 19.4259C22.1038 20.8377 19.9335 20.8377 15.5918 20.8377H8.40823C4.06648 20.8377 1.89495 20.8377 0.729459 19.4259C-0.437331 18.0142 -0.0367333 15.8705 0.763166 11.5831L1.73549 6.37372Z"
-        fill={color.palette.gray[500]}
+        fill={color.icon.lighten}
         opacity="0.5"
         transform="translate(0 6.161)"
       />
@@ -1178,7 +1176,7 @@ export function IconNavigationPushPin24({
   className?: string;
   state?: "default" | "active";
 }) {
-  const fill = color.palette.gray[800];
+  const fill = color.icon.black;
   return state === "active" ? (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1233,7 +1231,7 @@ export function IconNormalArrow24({
           : "0deg";
 
   const strokeColor =
-    tone === "active" ? color.palette.green[500] : color.palette.gray[700];
+    tone === "active" ? color.palette.green[500] : color.text.content;
 
   return (
     <svg
@@ -1272,7 +1270,7 @@ export function IconChevronLeft13({ className }: { className?: string }) {
         fillRule="evenodd"
         clipRule="evenodd"
         d="M10 18.7506L8.83872 20L0.319686 10.8353C0.114657 10.6114 0 10.3118 0 10C0 9.68817 0.114657 9.38859 0.319686 9.16471L8.83872 0L10 1.25059L1.86769 10L10 18.7506Z"
-        fill={color.palette.gray[500]}
+        fill={color.icon.lighten}
       />
     </svg>
   );
@@ -1355,11 +1353,11 @@ export function IconImageUnavailable24({ className }: { className?: string }) {
       <path
         d="M21 15V18H24V20H21V23H19V20H16V18H19V15H21Z"
         transform="rotate(45 20 19)"
-        fill={color.palette.gray[600]}
+        fill={color.icon.default}
       />
       <path
         d="M21.0082 3C21.556 3 22 3.44495 22 3.9934L22.0007 13.3417C21.3749 13.1204 20.7015 13 20 13V5H4L4.001 19L13.2929 9.70715C13.6528 9.34604 14.22 9.31823 14.6123 9.62322L14.7065 9.70772L18.2521 13.2586C15.791 14.0069 14 16.2943 14 19C14 19.7015 14.1204 20.3749 14.3417 21.0007L2.9918 21C2.44405 21 2 20.5551 2 20.0066V3.9934C2 3.44476 2.45531 3 2.9918 3H21.0082ZM8 7C9.10457 7 10 7.89543 10 9C10 10.1046 9.10457 11 8 11C6.89543 11 6 10.1046 6 9C6 7.89543 6.89543 7 8 7Z"
-        fill={color.palette.gray[600]}
+        fill={color.icon.default}
       />
     </svg>
   );
@@ -1372,7 +1370,7 @@ function IconMenuHome({
   isActive: boolean;
   className?: string;
 }) {
-  const fill = isActive ? color.palette.gray[800] : color.palette.gray[600];
+  const fill = isActive ? color.icon.black : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1406,7 +1404,7 @@ function IconMenuReport({
   isActive: boolean;
   className?: string;
 }) {
-  const fill = isActive ? color.palette.green[500] : color.palette.gray[600];
+  const fill = isActive ? color.palette.green[500] : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1425,7 +1423,7 @@ function IconMenuReport({
       {isActive ? (
         <path
           d="M11.35 2.31C11.35 3.59 10.31 4.62 9.04 4.62C8.17 4.62 7.41 4.14 7.02 3.43L1.03 6.32L0.52 5.16L0.4 4.88L0 3.97L6.77 2.67C6.75 2.55 6.74 2.43 6.74 2.31C6.74 1.03 7.78 0 9.05 0C10.32 0 11.36 1.04 11.36 2.31H11.35Z"
-          fill={color.palette.gray[100]}
+          fill={color.icon.white}
           transform="translate(3.72 4.77)"
         />
       ) : null}
@@ -1440,7 +1438,7 @@ function IconMenuMy({
   isActive: boolean;
   className?: string;
 }) {
-  const fill = isActive ? color.palette.gray[800] : color.palette.gray[600];
+  const fill = isActive ? color.icon.black : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1474,7 +1472,7 @@ function IconMenuSettings({
   isActive: boolean;
   className?: string;
 }) {
-  const fill = isActive ? color.palette.gray[800] : color.palette.gray[600];
+  const fill = isActive ? color.icon.black : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1550,7 +1548,7 @@ export function IconShare24({ className }: { className?: string }) {
     >
       <path
         d="M9 0L15.2071 6.2071L13.7929 7.62128L10 3.82842V13.4142H8V3.82842L4.20711 7.62128L2.79289 6.2071L9 0ZM0 15.4142V11.4142H2V15.4142C2 15.9665 2.44772 16.4142 3 16.4142H15C15.5523 16.4142 16 15.9665 16 15.4142V11.4142H18V15.4142C18 17.0711 16.6569 18.4142 15 18.4142H3C1.34315 18.4142 0 17.0711 0 15.4142Z"
-        fill={color.palette.gray[800]}
+        fill={color.icon.black}
         transform="translate(3, 3)"
       />
     </svg>
@@ -1571,7 +1569,7 @@ export function IconThumbUp24({ className }: { className?: string }) {
       <g transform="translate(1, 1.64)">
         <path
           d="M13.5998 7.36068H20C21.1046 7.36068 22 8.25611 22 9.36065V11.4651C22 11.7263 21.9488 11.985 21.8494 12.2266L18.755 19.7415C18.6007 20.1162 18.2355 20.3607 17.8303 20.3607H1C0.44772 20.3607 0 19.913 0 19.3607V9.36065C0 8.80839 0.44772 8.36068 1 8.36068H4.48184C4.80677 8.36068 5.11143 8.20281 5.29881 7.93736L10.7522 0.211707C10.8947 0.00983761 11.1633 -0.0576704 11.3843 0.0528346L13.1984 0.959862C14.25 1.48569 14.7931 2.67327 14.5031 3.8127L13.5998 7.36068ZM6 9.94815V18.3607H17.1606L20 11.4651V9.36065H13.5998C12.2951 9.36065 11.3398 8.13163 11.6616 6.86726L12.5649 3.31929C12.6229 3.0914 12.5143 2.85388 12.3039 2.74872L11.6428 2.41815L6.93275 9.09073C6.68285 9.44475 6.36341 9.73495 6 9.94815ZM4 10.3607H2V18.3607H4V10.3607Z"
-          fill={color.palette.gray[800]}
+          fill={color.icon.black}
         />
       </g>
     </svg>
@@ -1592,7 +1590,7 @@ export function IconThumbDown24({ className }: { className?: string }) {
       <g transform="translate(1, 2)">
         <path
           d="M8.40017 13H2C0.89543 13 0 12.1046 0 11V8.8957C0 8.6344 0.05118 8.3757 0.15064 8.1342L3.24501 0.61925C3.3993 0.24455 3.76447 0 4.16969 0H21C21.5523 0 22 0.44772 22 1V11C22 11.5523 21.5523 12 21 12H17.5182C17.1932 12 16.8886 12.1579 16.7012 12.4233L11.2478 20.149C11.1053 20.3508 10.8367 20.4184 10.6157 20.3078L8.80163 19.4008C7.74998 18.875 7.20687 17.6874 7.49694 16.548L8.40017 13ZM16 10.4125V2H4.83939L2 8.8957V11H8.40017C9.7049 11 10.6602 12.229 10.3384 13.4934L9.4351 17.0414C9.3771 17.2693 9.4857 17.5068 9.6961 17.612L10.3572 17.9425L15.0673 11.27C15.3172 10.9159 15.6366 10.6257 16 10.4125ZM18 10H20V2H18V10Z"
-          fill={color.palette.gray[800]}
+          fill={color.icon.black}
         />
       </g>
     </svg>
@@ -1636,7 +1634,7 @@ export function IconMarker22({
   fill?: "green[500]" | "gray[600]";
 }) {
   const fillColor =
-    fill === "green[500]" ? color.palette.green[500] : color.palette.gray[600];
+    fill === "green[500]" ? color.palette.green[500] : color.icon.default;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -1647,6 +1645,7 @@ export function IconMarker22({
       height={size}
       aria-hidden="true"
     >
+      <circle className={markerInner} cx="11" cy="11" r="10.5" />
       <path
         d="M11 0C17.0751 0 22 4.92487 22 11C22 17.0751 17.0751 22 11 22C6.64579 22 2.88256 19.4701 1.09986 15.8L8.22852 12.4284C8.7645 13.385 9.80921 14.032 11.0049 14.0321C12.7503 14.0321 14.1797 12.6437 14.1797 10.9189H14.1935C14.1934 9.20771 12.7641 7.80645 11.0187 7.80645C9.27335 7.80647 7.84401 9.19425 7.84388 10.9189C7.84388 11.0806 7.85799 11.2424 7.88546 11.404L0.156628 12.8587C0.053794 12.2545 0 11.6335 0 11C0 4.92487 4.92487 0 11 0Z"
         fill={fillColor}
@@ -1657,7 +1656,7 @@ export function IconMarker22({
 
 export function IconPencil24({
   className,
-  fill = color.palette.gray[500],
+  fill = color.icon.lighten,
 }: {
   className?: string;
   fill?: string;
@@ -1693,7 +1692,7 @@ export function IconAddBox18({ className }: { className?: string }) {
     >
       <path
         d="M8.25 4.5H9.75V8.25H13.5V9.75H9.75V13.5H8.25V9.75H4.5V8.25H8.25V4.5Z"
-        fill={color.palette.gray[600]}
+        fill={color.icon.default}
       />
     </svg>
   );
@@ -1710,7 +1709,7 @@ export function IconMinusBox18({ className }: { className?: string }) {
       height={18}
       aria-hidden="true"
     >
-      <path d="M4.5 8.25H13.5V9.75H4.5V8.25Z" fill={color.palette.gray[600]} />
+      <path d="M4.5 8.25H13.5V9.75H4.5V8.25Z" fill={color.icon.default} />
     </svg>
   );
 }
@@ -1787,14 +1786,14 @@ export function IconProfile22({ className }: { className?: string }) {
     >
       <path
         d="M19 21H17V19C17 17.3431 15.6569 16 14 16H8C6.34315 16 5 17.3431 5 19V21H3V19C3 16.2386 5.23858 14 8 14H14C16.7614 14 19 16.2386 19 19V21ZM11 12C7.68629 12 5 9.3137 5 6C5 2.68629 7.68629 0 11 0C14.3137 0 17 2.68629 17 6C17 9.3137 14.3137 12 11 12ZM11 10C13.2091 10 15 8.20914 15 6C15 3.79086 13.2091 2 11 2C8.79086 2 7 3.79086 7 6C7 8.20914 8.79086 10 11 10Z"
-        fill={color.palette.gray[600]}
+        fill={color.icon.default}
       />
     </svg>
   );
 }
 
 const profileCircleStyle = {
-  backgroundColor: color.palette.gray[100],
+  backgroundColor: color.bg.default,
   boxShadow: "0 3px 12px 0 rgba(22, 24, 28, 0.12)",
 } satisfies CSSProperties;
 
@@ -1918,7 +1917,7 @@ export function IconCircleboxClock32({ className }: { className?: string }) {
         >
           <path
             d="M10 19C5.02944 19 1 14.9706 1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10C19 14.9706 14.9706 19 10 19ZM10 17.2C13.9765 17.2 17.2 13.9765 17.2 10C17.2 6.02355 13.9765 2.8 10 2.8C6.02355 2.8 2.8 6.02355 2.8 10C2.8 13.9765 6.02355 17.2 10 17.2ZM10.9 10H14.5V11.8H9.1V5.5H10.9V10Z"
-            fill={color.palette.gray[800]}
+            fill={color.icon.black}
           />
         </svg>
       </CircleBoxGlyph>
@@ -1937,7 +1936,7 @@ export function IconCircleboxMore32({ className }: { className?: string }) {
 export function IconCircleboxPencil32({ className }: { className?: string }) {
   return (
     <CircleBox size={32} className={className} style={profileCircleStyle}>
-      <IconPencil24 fill={color.palette.gray[600]} />
+      <IconPencil24 fill={color.icon.default} />
     </CircleBox>
   );
 }
@@ -1978,17 +1977,17 @@ export function IconCircleboxMike32({ className }: { className?: string }) {
             width="6"
             height="9"
             rx="3"
-            fill={color.palette.gray[800]}
+            fill={color.icon.black}
           />
           <path
             d="M4.5 9.5C4.5 12.5376 6.96243 15 10 15C13.0376 15 15.5 12.5376 15.5 9.5"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.8"
             strokeLinecap="round"
           />
           <path
             d="M10 15V18"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.8"
             strokeLinecap="round"
           />
@@ -2048,14 +2047,14 @@ export function IconCircleboxUnhappy32({ className }: { className?: string }) {
             cx="10"
             cy="10"
             r="8"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.6"
           />
-          <circle cx="7.2" cy="8" r="1" fill={color.palette.gray[800]} />
-          <circle cx="12.8" cy="8" r="1" fill={color.palette.gray[800]} />
+          <circle cx="7.2" cy="8" r="1" fill={color.icon.black} />
+          <circle cx="12.8" cy="8" r="1" fill={color.icon.black} />
           <path
             d="M6.5 13.8C7.4 12.9 8.6 12.4 10 12.4C11.4 12.4 12.6 12.9 13.5 13.8"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.6"
             strokeLinecap="round"
           />
@@ -2082,14 +2081,14 @@ export function IconCircleboxHappy32({ className }: { className?: string }) {
             cx="10"
             cy="10"
             r="8"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.6"
           />
-          <circle cx="7.2" cy="8" r="1" fill={color.palette.gray[800]} />
-          <circle cx="12.8" cy="8" r="1" fill={color.palette.gray[800]} />
+          <circle cx="7.2" cy="8" r="1" fill={color.icon.black} />
+          <circle cx="12.8" cy="8" r="1" fill={color.icon.black} />
           <path
             d="M6.5 12.6C7.4 13.8 8.6 14.4 10 14.4C11.4 14.4 12.6 13.8 13.5 12.6"
-            stroke={color.palette.gray[800]}
+            stroke={color.icon.black}
             strokeWidth="1.6"
             strokeLinecap="round"
           />
@@ -2218,7 +2217,7 @@ export function IconSizeS({
 }) {
   const isDisabled = state === "disabled";
   const fill =
-    state === "selected" ? color.palette.green[500] : color.palette.gray[500];
+    state === "selected" ? color.palette.green[500] : color.icon.lighten;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -2247,7 +2246,7 @@ export function IconSizeM({
 }) {
   const isDisabled = state === "disabled";
   const fill =
-    state === "selected" ? color.palette.green[500] : color.palette.gray[500];
+    state === "selected" ? color.palette.green[500] : color.icon.lighten;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -2281,7 +2280,7 @@ export function IconSizeL({
 }) {
   const isDisabled = state === "disabled";
   const fill =
-    state === "selected" ? color.palette.green[500] : color.palette.gray[500];
+    state === "selected" ? color.palette.green[500] : color.icon.lighten;
   return (
     <svg
       className={[iconSvgFixed, className].filter(Boolean).join(" ")}
@@ -2314,7 +2313,7 @@ export function IconNavigationPin40({ className }: { className?: string }) {
     >
       <path
         d="M20.0202 47.9794C17.753 47.9794 15.7895 46.6615 14.8583 44.5611L5.46559 22.8983H5.48583L4.21053 20.0566L0.769231 12.1287C0.263158 10.9961 0 9.76062 0 8.48391V8.07207C0 5.14801 1.5587 2.42986 4.06883 1.00901L4.65587 0.679537L4.97976 0.576577C6.01215 0.164736 6.96356 0 7.97571 0C8.70445 0 9.41296 0.10296 10.1215 0.30888C10.4656 0.391248 11.1943 0.658945 11.5992 0.803089C12.2672 1.05019 12.4494 1.11197 12.753 1.23552C14.919 2.10039 17.3684 2.574 19.8178 2.574C22.2672 2.574 24.8178 2.10039 27.085 1.21493L29.17 0.535393C30.1215 0.185328 31.0526 0.020592 31.9838 0.020592C33.3806 0.020592 34.7571 0.391248 35.9717 1.09138C38.4413 2.55341 40 5.25097 40 8.15444V8.5045C40 9.69884 39.7571 10.8726 39.2915 12.0051L25.1619 44.5817C24.251 46.7027 22.2875 48 20.0202 48V47.9794Z"
-        fill={color.bg.default}
+        fill={color.icon.white}
       />
       <g transform="translate(2, 2)">
         <path

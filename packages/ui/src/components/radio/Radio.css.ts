@@ -1,5 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
+import { darkColorSchemeSelector } from "../../tokens/color/color-scheme.ts";
 import { vars } from "../../vars.css.ts";
 
 export const root = style({
@@ -119,12 +120,23 @@ export const indicator = recipe({
     isDisabled: {
       true: {
         backgroundColor: vars.color.bg.surface,
-        borderColor: vars.color.palette.gray[400],
+        borderColor: vars.color.border.strong,
       },
       false: {},
     },
   },
   compoundVariants: [
+    // 다크에서는 기본 테두리가 배경에 묻혀 선택 전 원이 보이지 않는다.
+    {
+      variants: { isSelected: false, isDisabled: false },
+      style: {
+        selectors: {
+          [`${darkColorSchemeSelector} &`]: {
+            borderColor: vars.color.border.hover,
+          },
+        },
+      },
+    },
     // Selected + Hover (Overlay)
     {
       variants: { isSelected: true, isHovered: true },
@@ -203,7 +215,7 @@ export const dot = recipe({
   },
   variants: {
     isDisabled: {
-      true: { backgroundColor: vars.color.palette.gray[400] },
+      true: { backgroundColor: vars.color.bg.strong },
       false: {},
     },
   },
@@ -219,10 +231,18 @@ export const text = recipe({
     lineHeight: "120%", // 1.2
     color: "#000000", // 텍스트만 검정색
     whiteSpace: "nowrap",
+    selectors: {
+      [`${darkColorSchemeSelector} &`]: { color: vars.color.text.title },
+    },
   },
   variants: {
     isDisabled: {
-      true: { color: vars.color.text.disable },
+      true: {
+        color: vars.color.text.disable,
+        selectors: {
+          [`${darkColorSchemeSelector} &`]: { color: vars.color.text.disable },
+        },
+      },
       false: {},
     },
     hidden: {

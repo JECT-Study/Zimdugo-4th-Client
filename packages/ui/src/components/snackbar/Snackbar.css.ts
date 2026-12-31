@@ -22,7 +22,7 @@ export const snackbar = recipe({
   variants: {
     variant: {
       light: {
-        border: `1px solid ${vars.color.palette.gray[200]}`,
+        border: `1px solid ${vars.color.border.subtle}`,
         backgroundColor: vars.color.bg.default,
         color: vars.color.text.title,
         boxShadow: vars.shadow[2],

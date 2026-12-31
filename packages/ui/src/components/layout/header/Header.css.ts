@@ -80,7 +80,7 @@ export const logoBrand = style({
   fontFamily: "'Metropolis', sans-serif",
   fontWeight: 700,
   fontSize: "16px",
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
 });
 
 export const logoHighlight = style({
@@ -93,7 +93,7 @@ export const logoHighlight = style({
 export const titleText = style({
   fontSize: vars.typography.fontSize[16],
   fontWeight: vars.typography.fontWeight.SemiBold,
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
 });
 
 export const stepIndicator = recipe({
@@ -110,8 +110,8 @@ export const stepIndicator = recipe({
   variants: {
     state: {
       default: {
-        backgroundColor: vars.color.palette.gray[200],
-        color: vars.color.palette.gray[800],
+        backgroundColor: vars.color.bg.control,
+        color: vars.color.text.title,
       },
       active: {
         backgroundColor: vars.color.bg.brand.default,
@@ -136,6 +136,6 @@ export const iconButton = style({
   // padding: 0,
   paddingLeft: "5px",
   paddingRight: "6px",
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   outline: "none",
 });

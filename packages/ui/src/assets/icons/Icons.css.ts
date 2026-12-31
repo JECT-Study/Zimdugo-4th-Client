@@ -1,9 +1,18 @@
 import { style, styleVariants } from "@vanilla-extract/css";
 import { color } from "../../tokens/color/color.css.ts";
+import { darkColorSchemeSelector } from "../../tokens/color/color-scheme.ts";
 
 export const iconSvgFixed = style({
   display: "block",
   flexShrink: 0,
+});
+
+/** 핀 마커의 뚫린 안쪽. 라이트는 바탕이 비치고, 다크에서는 흰색을 채워 핀을 살린다. */
+export const markerInner = style({
+  fill: "transparent",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: { fill: color.icon.white },
+  },
 });
 
 export const brandSymbolRoot = style({
@@ -21,7 +30,7 @@ export const brandSymbolBase = style({
 
 export const circleBoxRoot = style({
   borderRadius: "9999px",
-  backgroundColor: color.palette.gray[300],
+  backgroundColor: color.bg.subtle,
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",

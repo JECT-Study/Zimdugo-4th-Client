@@ -9,7 +9,7 @@ export const root = style({
   padding: "16px 56px",
   justifyContent: "space-between",
   alignItems: "flex-end",
-  border: `1px solid ${vars.color.palette.gray[500]}`,
+  border: `1px solid ${vars.color.border.hover}`,
   borderRadius: vars.radius.scale[6],
   background: vars.color.bg.surface,
 });

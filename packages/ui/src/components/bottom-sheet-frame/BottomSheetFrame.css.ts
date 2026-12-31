@@ -37,10 +37,10 @@ export const sheet = style({
   width: "100%",
   maxWidth: vars.layout.appMaxWidth,
   margin: "0 auto",
-  backgroundColor: vars.color.palette.gray[100],
+  backgroundColor: vars.color.bg.default,
   borderTopLeftRadius: vars.radius[16],
   borderTopRightRadius: vars.radius[16],
-  boxShadow: vars.shadow.scale[3],
+  boxShadow: vars.shadow[3],
   overflow: "hidden",
   boxSizing: "border-box",
   selectors: {
@@ -85,7 +85,7 @@ export const handle = style({
   width: "48px",
   height: "5px",
   borderRadius: vars.radius.max,
-  backgroundColor: vars.color.palette.gray[400],
+  backgroundColor: vars.color.bg.strong,
 });
 
 export const body = style({
@@ -106,7 +106,7 @@ export const homeIndicator = style({
   justifyContent: "center",
   width: "100%",
   height: "34px",
-  backgroundColor: vars.color.palette.gray[100],
+  backgroundColor: vars.color.bg.default,
   flexShrink: 0,
 });
 
@@ -115,5 +115,5 @@ export const homeBar = style({
   height: "5px",
   marginBottom: "8px",
   borderRadius: vars.radius.max,
-  backgroundColor: vars.color.palette.gray[800],
+  backgroundColor: vars.color.icon.black,
 });

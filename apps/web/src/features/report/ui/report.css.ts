@@ -62,7 +62,7 @@ export const reportHeader = style({
   width: "100%",
   maxWidth: "none",
   backgroundColor: vars.color.bg.default,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
   paddingTop: "env(safe-area-inset-top, 0px)",
   zIndex: 100,
   selectors: {
@@ -107,7 +107,7 @@ export const reportDesktopHeader = style({
   flexShrink: 0,
   height: vars.layout.desktopHeader,
   padding: `0 ${vars.spacing[12]} 0 ${vars.spacing[20]}`,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
   boxSizing: "border-box",
 });
 
@@ -171,7 +171,7 @@ export const bottomButtonWrapper = style({
   width: "100%",
   maxWidth: appShellMaxWidth,
   padding: `${vars.spacing[16]} ${vars.layout.sidePadding} calc(env(safe-area-inset-bottom, 0px) + ${vars.spacing[16]})`,
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+  borderTop: `1px solid ${vars.color.border.subtle}`,
   backgroundColor: "white",
   zIndex: 100,
   boxSizing: "border-box",
@@ -291,7 +291,7 @@ export const locationTextButton = style({
   width: "100%",
   padding: `${vars.spacing[16]} ${vars.spacing[12]}`,
   backgroundColor: "white",
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  border: `1px solid ${vars.color.border.default}`,
   borderRadius: vars.radius[12],
   textAlign: "left",
   display: "flex",

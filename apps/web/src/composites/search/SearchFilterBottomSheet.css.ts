@@ -56,7 +56,7 @@ export const bottomActionBar = style({
   gap: vars.spacing[8],
   padding: `${vars.spacing[12]} ${vars.spacing[16]} calc(${vars.spacing[12]} + env(safe-area-inset-bottom, 0px))`,
   background: vars.color.palette.gray[100],
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+  borderTop: `1px solid ${vars.color.border.subtle}`,
   flexShrink: 0,
 });
 
