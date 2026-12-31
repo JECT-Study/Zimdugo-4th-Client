@@ -108,7 +108,7 @@
   "report_location_select_placeholder": "위치를 선택해주세요",
   "report_location_select_button": "위치 선택",
   "report_location_loading": "주소를 확인 중입니다...",
-  "report_location_guide": "보관함 위치를 설정해주세요",
+  "report_location_guide": "지도를 움직여 보관함 위치를 맞춰주세요",
   "report_location_agreement": "위치 정보 수집 및 이용 동의 (필수)",
   "report_location_selected_label": "선택한 위치",
   "report_location_confirming": "위치 설정 중...",

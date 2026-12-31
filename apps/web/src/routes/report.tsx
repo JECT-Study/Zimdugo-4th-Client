@@ -1,5 +1,5 @@
 import { m } from "@repo/i18n";
-import { IconCircleboxCheck32 } from "@repo/ui/assets/icons";
+import { IconCircleboxCheck32, IconX24 } from "@repo/ui/assets/icons";
 import { Button } from "@repo/ui/components/button";
 import { Header } from "@repo/ui/components/layout/header";
 import { Popup } from "@repo/ui/components/popup";
@@ -29,6 +29,8 @@ import {
   contentArea,
   nextButton,
   reportContainer,
+  reportDesktopHeader,
+  reportDesktopTitle,
   reportHeader,
   reportPageContent,
   stepWrapper,
@@ -43,6 +45,8 @@ import {
   reportPageVisibleContentStyle,
 } from "#/features/report/ui/report-page-fallback";
 import { createNoIndexNoFollowHead } from "#/features/seo/model/robots-meta";
+import { useIsDesktopLayout } from "#/shared/hooks/useIsDesktopLayout";
+import { desktopModalIconButton } from "#/shared/ui/desktop-modal.css.ts";
 
 const lockerTypeOptions: Array<{ label: string; value: LockerType }> = [
   { label: m.search_filter_place_museum_short(), value: "MUSEUM" },
@@ -70,6 +74,8 @@ export const Route = createFileRoute("/report")({
 function ReportPage() {
   const navigate = useNavigate();
   const router = useRouter();
+  const isDesktopLayout = useIsDesktopLayout();
+  const [mapFocusRequestCount, setMapFocusRequestCount] = useState(0);
   const [isExitPopupOpen, setIsExitPopupOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -141,6 +147,16 @@ function ReportPage() {
   const shouldShowCurrentInfoSubmit =
     validation.isSubmitEnabled && !validation.areOptionalFieldsComplete;
 
+  /** 데스크톱은 지도가 이미 옆에 있어 창을 여는 대신 그 확인 패널을 가리킨다. */
+  const handleOpenLocationPicker = () => {
+    if (isDesktopLayout) {
+      setMapFocusRequestCount((count) => count + 1);
+      return;
+    }
+
+    setIsAddressOverlayOpen(true);
+  };
+
   const handleExitBack = () => {
     setIsExitPopupOpen(true);
   };
@@ -197,13 +213,27 @@ function ReportPage() {
               applyFallbackStyle ? reportHeaderInlineFallbackStyle : undefined
             }
           >
-            <Header
-              className={reportHeader}
-              leading="back"
-              onBack={handleExitBack}
-              titleType="text"
-              title={m.report_title()}
-            />
+            {isDesktopLayout ? (
+              <header className={reportDesktopHeader}>
+                <h1 className={reportDesktopTitle}>{m.report_title()}</h1>
+                <button
+                  type="button"
+                  className={desktopModalIconButton}
+                  aria-label={m.search_close_aria()}
+                  onClick={handleExitBack}
+                >
+                  <IconX24 />
+                </button>
+              </header>
+            ) : (
+              <Header
+                className={reportHeader}
+                leading="back"
+                onBack={handleExitBack}
+                titleType="text"
+                title={m.report_title()}
+              />
+            )}
           </div>
 
           <main
@@ -218,7 +248,8 @@ function ReportPage() {
               <ReportUnifiedSections
                 address={roadAddress}
                 selectedCoords={selectedCoords}
-                onOpenLocationOverlay={() => setIsAddressOverlayOpen(true)}
+                onOpenLocationOverlay={handleOpenLocationPicker}
+                isMapVisible={isDesktopLayout}
                 onResetLocation={() => {
                   setValue("roadAddress", "", { shouldDirty: true });
                   setValue("latitude", null, { shouldDirty: true });
@@ -393,8 +424,10 @@ function ReportPage() {
           }}
         />
 
-        {isAddressOverlayOpen && (
+        {(isDesktopLayout || isAddressOverlayOpen) && (
           <LocationPickerOverlay
+            isEmbedded={isDesktopLayout}
+            focusRequestCount={mapFocusRequestCount}
             onClose={() => setIsAddressOverlayOpen(false)}
             initialCoords={selectedCoords}
             onSelect={(addr, coords) => {

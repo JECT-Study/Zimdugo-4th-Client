@@ -24,7 +24,8 @@ const isReportContentAreaReady = (element: HTMLElement) => {
 const isReportBottomBarReady = (element: HTMLElement) => {
   const style = window.getComputedStyle(element);
 
-  return style.position === "fixed" && parseInt(style.zIndex, 10) >= 100;
+  // 모바일은 화면 하단에 고정, 데스크톱은 패널 안에 놓인다(relative).
+  return style.position !== "static" && parseInt(style.zIndex, 10) >= 100;
 };
 
 const isReportStepWrapperReady = (element: HTMLElement) => {

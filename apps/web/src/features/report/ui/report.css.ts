@@ -2,6 +2,8 @@ import {
   appShellMaxWidth,
   appShellMaxWidthVar,
   compactDeviceSelector,
+  desktopLayoutSelector,
+  desktopMediaQuery,
   layoutScale,
 } from "@repo/ui/tokens/layout/layout.css";
 import { vars } from "@repo/ui/vars";
@@ -41,6 +43,14 @@ export const reportContainer = style({
         },
       },
     },
+    // 데스크톱: 화면 전체를 지도가 채우고 작성 패널이 그 위 왼쪽에 뜬다.
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          vars: { [appShellMaxWidthVar]: "100%" },
+        },
+      },
+    },
   },
 });
 
@@ -72,6 +82,41 @@ export const reportPageContent = style({
   flexDirection: "column",
   flex: 1,
   minHeight: 0,
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          zIndex: 1,
+          width: vars.layout.desktopPanelWidth,
+          margin: vars.layout.desktopInset,
+          overflow: "hidden",
+          borderRadius: vars.layout.desktopPanelRadius,
+          backgroundColor: vars.color.bg.default,
+          boxShadow: vars.shadow[2],
+        },
+      },
+    },
+  },
+});
+
+/** 데스크톱 패널 머리글. 높이는 홈 카드의 로고 줄과 같다. */
+export const reportDesktopHeader = style({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  flexShrink: 0,
+  height: vars.layout.desktopHeader,
+  padding: `0 ${vars.spacing[12]} 0 ${vars.spacing[20]}`,
+  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  boxSizing: "border-box",
+});
+
+export const reportDesktopTitle = style({
+  margin: 0,
+  color: vars.color.text.title,
+  fontSize: "20px",
+  fontWeight: vars.typography.fontWeight.SemiBold,
+  lineHeight: "1.4",
 });
 
 export const contentArea = style({
@@ -93,6 +138,18 @@ export const contentArea = style({
   selectors: {
     "&::-webkit-scrollbar": {
       display: "none",
+    },
+  },
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          // 제출 줄이 패널 안에 자리를 차지해 그만큼 비워 둘 필요가 없다.
+          padding: `${vars.spacing[16]} ${vars.spacing[20]} ${vars.spacing[28]}`,
+          // 마우스로는 더 내려갈 수 있는지 알기 어려워 스크롤바를 보인다.
+          scrollbarWidth: "thin",
+        },
+      },
     },
   },
 });
@@ -118,6 +175,19 @@ export const bottomButtonWrapper = style({
   backgroundColor: "white",
   zIndex: 100,
   boxSizing: "border-box",
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          position: "relative",
+          left: "auto",
+          transform: "none",
+          flexShrink: 0,
+          padding: `${vars.spacing[16]} ${vars.spacing[20]}`,
+        },
+      },
+    },
+  },
 });
 
 export const section = style({

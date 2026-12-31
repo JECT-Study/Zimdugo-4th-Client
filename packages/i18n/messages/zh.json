@@ -108,7 +108,7 @@
   "report_location_select_placeholder": "请选择位置",
   "report_location_select_button": "选择位置",
   "report_location_loading": "正在确认地址...",
-  "report_location_guide": "请设置寄存柜位置",
+  "report_location_guide": "请移动地图，设置寄存柜位置",
   "report_location_agreement": "同意收集并使用位置信息 (必填)",
   "report_location_selected_label": "已选位置",
   "report_location_confirming": "正在设置位置...",
