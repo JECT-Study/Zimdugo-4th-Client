@@ -24,13 +24,13 @@ const DEFAULT_PREFERENCE: MapColorSchemePreference = "system";
 const isPreference = (value: unknown): value is MapColorSchemePreference =>
   MAP_COLOR_SCHEME_PREFERENCES.includes(value as MapColorSchemePreference);
 
-const readStoredPreference = (): MapColorSchemePreference => {
+const readStoredPreference = (): MapColorSchemePreference | null => {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isPreference(stored) ? stored : DEFAULT_PREFERENCE;
+    return isPreference(stored) ? stored : null;
   } catch {
     // 프라이빗 모드나 저장소 차단 환경에서는 접근 자체가 막힌다.
-    return DEFAULT_PREFERENCE;
+    return null;
   }
 };
 
@@ -60,6 +60,7 @@ interface MapColorSchemeStore {
   toggleColorScheme: () => void;
   hydrate: () => void;
   setSystemColorScheme: (systemColorScheme: MapColorScheme) => void;
+  applyStoredPreference: (stored: string | null) => void;
 }
 
 /**
@@ -75,28 +76,32 @@ const useMapColorSchemeStore = create<MapColorSchemeStore>((set, get) => ({
     set({ preference });
   },
   toggleColorScheme: () => {
-    // 헤더 버튼은 지금 보이는 색의 반대로 넘긴다.
+    // 헤더 버튼은 지금 보이는 색의 반대로 넘기고, 넘어간 색을 그대로 고정한다.
     //
-    // 넘어간 색이 기기 설정과 같아지면 명시적으로 고정하지 않고 "시스템 기본값"
-    // 으로 되돌린다. 고정해 버리면 한 번 누른 뒤로는 기기 설정을 영영 따르지
-    // 않게 되고, 되돌리려면 설정 화면까지 들어가야 한다.
-    const { preference, systemColorScheme } = get();
-    const next =
+    // 기기 설정과 같아졌다고 "시스템 기본값" 으로 바꿔 적지 않는다. 라이트를
+    // 눌렀는데 설정에는 시스템 기본값이 떠서 두 화면이 어긋나 보이고, 설정에서
+    // 직접 고른 값도 지워진다. 기기 설정을 다시 따르는 것은 설정에서 고른다.
+    const { preference, systemColorScheme, setPreference } = get();
+
+    setPreference(
       resolveColorScheme(preference, systemColorScheme) === "dark"
         ? "light"
-        : "dark";
-
-    get().setPreference(next === systemColorScheme ? "system" : next);
+        : "dark",
+    );
   },
   hydrate: () => {
-    if (get().isHydrated) return;
+    // 저장된 값이 없으면 지금 값을 지킨다. 저장이 막힌 환경에서 고른 색이
+    // 화면을 옮길 때마다 기본값으로 돌아가지 않게 한다.
     set({
-      preference: readStoredPreference(),
+      preference: readStoredPreference() ?? get().preference,
       systemColorScheme: readSystemColorScheme(),
       isHydrated: true,
     });
   },
   setSystemColorScheme: (systemColorScheme) => set({ systemColorScheme }),
+  // 다른 탭이 이미 저장한 값이라 화면에만 반영하고 다시 저장하지 않는다.
+  applyStoredPreference: (stored) =>
+    set({ preference: isPreference(stored) ? stored : DEFAULT_PREFERENCE }),
 }));
 
 /**
@@ -105,32 +110,43 @@ const useMapColorSchemeStore = create<MapColorSchemeStore>((set, get) => ({
  * 구독은 시스템을 따르는지와 무관하게 걸어 둔다. "시스템 기본값" 으로 바꾸는
  * 순간 이미 값이 최신이어야 하기 때문이다.
  *
- * 구독을 걸 때마다 현재 값도 다시 읽는다. hydrate 는 한 번만 돌고, 구독은
- * 이후 변화만 받는다. 이 훅을 쓰는 화면을 모두 떠나 있는 동안 기기 테마가
- * 바뀌면 그 사이의 변화를 아무도 못 듣는데, 돌아와서 현재 값을 읽지 않으면
- * 다음 변경이 올 때까지 예전 색으로 남는다.
+ * 다른 탭에서 고른 값도 storage 이벤트로 받는다. 이 이벤트는 값을 바꾼 탭
+ * 자신에게는 오지 않는다.
+ *
+ * 구독을 걸 때마다 hydrate 로 현재 값을 다시 읽는다. 구독은 이후 변화만 받으므로,
+ * 이 훅을 쓰는 화면을 모두 떠나 있는 동안 기기 테마나 저장값이 바뀌면 아무도 못
+ * 듣는다. 돌아와서 읽지 않으면 다음 변경이 올 때까지 예전 색으로 남는다.
  */
 const useMapColorSchemeSync = () => {
   const hydrate = useMapColorSchemeStore((state) => state.hydrate);
   const setSystemColorScheme = useMapColorSchemeStore(
     (state) => state.setSystemColorScheme,
   );
+  const applyStoredPreference = useMapColorSchemeStore(
+    (state) => state.applyStoredPreference,
+  );
 
   useEffect(() => {
     hydrate();
 
     const query = window.matchMedia?.(DARK_SCHEME_QUERY);
-    if (!query) return;
-
-    setSystemColorScheme(query.matches ? "dark" : "light");
-
-    const handleChange = (event: MediaQueryListEvent) => {
+    const handleSystemChange = (event: MediaQueryListEvent) => {
       setSystemColorScheme(event.matches ? "dark" : "light");
     };
+    const handleStorage = (event: StorageEvent) => {
+      // 저장소를 통째로 비우면 key 가 null 로 온다.
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      applyStoredPreference(event.newValue);
+    };
 
-    query.addEventListener("change", handleChange);
-    return () => query.removeEventListener("change", handleChange);
-  }, [hydrate, setSystemColorScheme]);
+    query?.addEventListener("change", handleSystemChange);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      query?.removeEventListener("change", handleSystemChange);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [applyStoredPreference, hydrate, setSystemColorScheme]);
 };
 
 /** 지도에 실제로 적용할 색과 헤더 버튼용 전환. */
