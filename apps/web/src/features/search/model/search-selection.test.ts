@@ -36,10 +36,10 @@ describe("search-selection", () => {
     });
   });
 
-  it("이름에 검색어가 받지 않는 글자가 있으면 공백으로 바꿔 쓴다", () => {
+  it("이름에 든 쉼표를 검색창과 검색어에 그대로 둔다", () => {
     expect(createLockerSearchSelection("강남", "강남역 1, 12번 출구")).toEqual({
-      searchDraft: "강남역 1 12번 출구",
-      searchQuery: "강남역 1 12번 출구",
+      searchDraft: "강남역 1, 12번 출구",
+      searchQuery: "강남역 1, 12번 출구",
     });
   });
 

@@ -1000,3 +1000,82 @@ test.describe("검색 경로", () => {
     await expect(page.getByText("어떤 지도로 길찾기 할까요?")).toBeVisible();
   });
 });
+
+/**
+ * 운영 검색 API 는 이름의 일부와 글자 그대로 맞춰 본다. 고른 이름에서 기호가 빠지면
+ * 0건이라, 상세 옆 목록이 "검색 결과가 없어요" 로 나온다.
+ *
+ * 목록이 상세와 함께 보이는 데스크톱에서 밟는다. 목록 항목의 이름은 자동완성과 다르게
+ * 두어, 검색창·상세에 뜬 이름을 목록으로 잘못 보지 않게 한다.
+ */
+test.describe("기호가 든 이름을 자동완성에서 고르면", () => {
+  test.use({
+    viewport: { width: 1440, height: 900 },
+    isMobile: false,
+    hasTouch: false,
+  });
+
+  const LONG_NAME = "종로3가역 10, 11, 12, 13번 출구 표 내는 곳 주변";
+
+  for (const { name, query } of [
+    {
+      name: "홍대입구역 3, 4번 출구 B2층",
+      query: "홍대입구역 3, 4번 출구 B2층",
+    },
+    {
+      name: "강남역 4번 출구 B1층 E/S #3,4 하단",
+      query: "강남역 4번 출구 B1층 E/S #3,4 하단",
+    },
+    // 30자에서 잘려도 이름의 앞부분이라 찾는다.
+    { name: LONG_NAME, query: "종로3가역 10, 11, 12, 13번 출구 표 내는" },
+  ]) {
+    test(`옆 목록에 그 보관함이 나오고 새로고침·최근 검색어에서도 같다 (${name})`, async ({
+      page,
+    }) => {
+      await page.route("**/api/v1/lockers/suggest**", (route) =>
+        route.fulfill({
+          json: apiEnvelope({
+            count: 1,
+            items: [{ ...suggestItemRaw, lockerName: name }],
+          }),
+        }),
+      );
+      await page.route("**/api/v1/lockers/search**", (route) => {
+        const keyword =
+          new URL(route.request().url()).searchParams.get("keyword") ?? "";
+        const items = name.includes(keyword) ? [searchItemRaw] : [];
+        return route.fulfill({
+          json: apiEnvelope({ count: items.length, bounds: boundsRaw, items }),
+        });
+      });
+
+      const expectListedBesideDetail = async () => {
+        await expect.poll(() => lockerPath(page)).toBe(String(LOCKER_ID));
+        await expect.poll(() => queryParam(page, "q")).toBe(query);
+        await expect(
+          page
+            .locator("[data-desktop-list-panel]")
+            .getByText(searchItemRaw.lockerName),
+        ).toBeVisible();
+      };
+
+      await page.goto("/?desktop=1");
+      await waitForMapReady(page);
+      await openSearchOverlay(page);
+      await overlaySearchInput(page).fill(name.slice(0, 2));
+      await page.getByText(name).first().click();
+      await expectListedBesideDetail();
+
+      await page.reload();
+      await waitForMapReady(page);
+      await expectListedBesideDetail();
+
+      // 새 문서로 홈에 들어와 최근 검색어만 남은 상태에서 다시 고른다.
+      await page.goto("/?desktop=1");
+      await waitForMapReady(page);
+      await openSearchOverlay(page);
+      await page.getByText(name).first().click();
+      await expectListedBesideDetail();
+    });
+  }
+});

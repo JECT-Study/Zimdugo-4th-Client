@@ -83,7 +83,7 @@ describe("search-history", () => {
     );
   });
 
-  it("이름에 검색어가 받지 않는 글자가 있으면 공백으로 바꿔 남긴다", () => {
+  it("이름에 든 쉼표를 검색어 초안에도 그대로 남긴다", () => {
     const entry = createSearchHistoryEntry({
       kind: "locker",
       lockerId: 164,
@@ -92,12 +92,12 @@ describe("search-history", () => {
     });
 
     expect(entry.kind === "locker" && entry.searchDraft).toBe(
-      "강남역 1 12번 출구 표 내는 곳 주변",
+      "강남역 1, 12번 출구 표 내는 곳 주변",
     );
     if (entry.kind === "locker") {
       // 다시 고를 때 검색창과 검색 결과에 그대로 쓸 수 있어야 한다.
       expect(resolveSearchHistorySelectionQuery(entry)).toBe(
-        "강남역 1 12번 출구 표 내는 곳 주변",
+        "강남역 1, 12번 출구 표 내는 곳 주변",
       );
     }
   });
