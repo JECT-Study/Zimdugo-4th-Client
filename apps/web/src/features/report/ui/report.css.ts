@@ -619,6 +619,11 @@ export const imageDeleteButton = style({
   },
 });
 
+/** 아이콘의 기본 선 색은 테마를 따르는데, 이 버튼 바탕은 늘 어두워 다크에서 묻힌다. */
+globalStyle(`${darkColorSchemeSelector} ${imageDeleteButton} path`, {
+  stroke: "currentColor",
+});
+
 const photoUploadSpinner = keyframes({
   from: { transform: "rotate(0deg)" },
   to: { transform: "rotate(360deg)" },

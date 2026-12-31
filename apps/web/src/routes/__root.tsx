@@ -13,7 +13,11 @@ import "@repo/ui/styles/global.css";
 import { languageTag, m } from "@repo/i18n";
 import { AppContainer } from "@repo/ui/components/layout/app-container";
 import { AppShell } from "@repo/ui/components/layout/app-shell";
-import { DARK_FIRST_PAINT_COLORS } from "@repo/ui/tokens/color/color.css";
+import {
+  color,
+  DARK_FIRST_PAINT_COLORS,
+  FIRST_PAINT_ICON_COLORS,
+} from "@repo/ui/tokens/color/color.css";
 import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { useMapColorScheme } from "#/entities/map/model/map-color-scheme-store";
 import { useRedirectWhenUnauthenticated } from "#/features/auth/sign-in/hooks/useRedirectWhenUnauthenticated";
@@ -79,6 +83,16 @@ const MANIFEST_LINK = {
     : {}),
 };
 
+/** `var(--이름)` 꼴인 아이콘 토큰의 변수를 직접 정의하는 CSS 선언. */
+const getIconColorDeclarations = (scheme: "light" | "dark") => {
+  return Object.entries(FIRST_PAINT_ICON_COLORS[scheme])
+    .map(([name, value]) => {
+      const token = color.icon[name as keyof typeof color.icon];
+      return `${token.slice(4, -1)}: ${value};`;
+    })
+    .join(" ");
+};
+
 const CRITICAL_LAYOUT_CSS = `
   *, ::before, ::after {
     box-sizing: border-box;
@@ -97,8 +111,13 @@ const CRITICAL_LAYOUT_CSS = `
     background-color: #f5f5f5;
   }
 
+  :root {
+    ${getIconColorDeclarations("light")}
+  }
+
   ${darkColorSchemeSelector} {
     color-scheme: dark;
+    ${getIconColorDeclarations("dark")}
     --first-paint-surface: ${DARK_FIRST_PAINT_COLORS.surface};
     --first-paint-border: ${DARK_FIRST_PAINT_COLORS.border};
     --first-paint-spinner: ${DARK_FIRST_PAINT_COLORS.spinner};

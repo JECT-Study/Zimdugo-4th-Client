@@ -74,6 +74,23 @@ export const DARK_FIRST_PAINT_COLORS = {
   skeletonHighlight: darkGray[400],
 } as const;
 
+/**
+ * 토큰 CSS 가 붙기 전에도 보여야 하는 아이콘 색. 인라인 CSS 로 토큰 변수를 미리 정의하는 데
+ * 쓴다. 정의가 없으면 svg 의 fill 이 검정이 되어 다크 배경에서 로고 글자가 사라진다.
+ */
+export const FIRST_PAINT_ICON_COLORS = {
+  light: {
+    black: palette.gray[800],
+    default: palette.gray[600],
+    lighten: palette.gray[500],
+  },
+  dark: {
+    black: darkGray[800],
+    default: darkGray[600],
+    lighten: darkGray[530],
+  },
+} as const;
+
 const semantic = createGlobalTheme(":root", {
   default: {
     info: palette.blue["300"],

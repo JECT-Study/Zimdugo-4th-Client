@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { vars } from "@repo/ui/vars";
 import { style } from "@vanilla-extract/css";
 
@@ -330,6 +331,13 @@ export const recentRight = style({
 export const recentDate = style({
   color: vars.color.text.disable,
   fontSize: vars.typography.fontSize[12],
+  selectors: {
+    // 다크에서 포커스된 줄은 바탕이 밝아져 옅은 글자의 대비가 4.5:1 아래로 떨어진다.
+    [`${darkColorSchemeSelector} ${recentRow}:has(> [data-search-option][data-focus-visible]) &`]:
+      {
+        color: vars.color.text.surface,
+      },
+  },
 });
 
 export const removeBtn = style({

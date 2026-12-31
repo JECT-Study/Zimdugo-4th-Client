@@ -132,7 +132,8 @@ export const indicator = recipe({
       style: {
         selectors: {
           [`${darkColorSchemeSelector} &`]: {
-            borderColor: vars.color.border.hover,
+            // border 토큰은 화면 표면과 3:1 에 못 미친다.
+            borderColor: vars.color.icon.lighten,
           },
         },
       },
