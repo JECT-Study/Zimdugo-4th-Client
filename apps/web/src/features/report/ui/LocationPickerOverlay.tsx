@@ -172,6 +172,8 @@ export function LocationPickerOverlay({
   const geocodeRetryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  /** 마지막으로 보낸 주소 요청. 늦게 온 이전 응답이 지금 핀의 주소를 덮지 않게 한다. */
+  const latestGeocodeIdRef = useRef(0);
   const isMountedRef = useRef(true);
   const colorSchemeRef = useRef(colorScheme);
   colorSchemeRef.current = colorScheme;
@@ -309,6 +311,8 @@ export function LocationPickerOverlay({
         return;
       }
 
+      latestGeocodeIdRef.current += 1;
+      const geocodeId = latestGeocodeIdRef.current;
       setIsGeocoding(true);
       window.naver.maps.Service.reverseGeocode(
         {
@@ -323,6 +327,10 @@ export function LocationPickerOverlay({
           response: naver.maps.Service.ReverseGeocodeResponse,
         ) => {
           if (!isMountedRef.current) return;
+          if (geocodeId !== latestGeocodeIdRef.current) {
+            onSettled?.();
+            return;
+          }
           setIsGeocoding(false);
 
           if (status === window.naver.maps.Service.Status.OK) {
@@ -578,6 +586,9 @@ export function LocationPickerOverlay({
       return;
     }
 
+    // 이 이동은 dragstart·zoomstart 를 내지 않는다. 멈추기(idle) 전에 다시 고르기를 열면
+    // 이동 전 좌표가 확정되므로 여기서 직접 막는다.
+    setIsMapMoving(true);
     moveMapUnderPin(map, initialCoords, leftInsetRef.current);
   }, [initialCoords, isLocked, isMapInteractive]);
 
