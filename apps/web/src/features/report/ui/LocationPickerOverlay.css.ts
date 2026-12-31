@@ -241,6 +241,27 @@ export const bottomPanel = style({
   },
 });
 
+/** 로딩 동안 지도와 그 위의 핀·버튼·카드를 모두 덮는다. 뒤로 가기만 위에 남는다. */
+export const loadingCover = style({
+  position: "absolute",
+  inset: 0,
+  zIndex: 20,
+});
+
+/** 데스크톱에서 안내가 왼쪽 패널을 뺀 지도의 가운데에 오게 한다. */
+export const loadingArea = style({
+  boxSizing: "border-box",
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          paddingLeft: `calc(${vars.layout.desktopInset} + ${vars.layout.desktopPanelWidth})`,
+        },
+      },
+    },
+  },
+});
+
 export const addressInfo = style({
   display: "flex",
   flexDirection: "column",

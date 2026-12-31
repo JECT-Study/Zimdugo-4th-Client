@@ -110,7 +110,7 @@
   "report_location_loading": "正在确认地址...",
   "report_location_guide": "请移动地图，设置寄存柜位置",
   "report_location_locked": "位置已固定",
-  "report_location_return": "返回已设置的位置",
+  "report_location_return": "返回原位置",
   "report_location_agreement": "同意收集并使用位置信息 (必填)",
   "report_location_selected_label": "已选位置",
   "report_location_confirming": "正在设置位置...",
