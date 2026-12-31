@@ -336,7 +336,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <GtmBodyNoscript containerId={GTM_CONTAINER_ID} />
         <AppContainer
           mode={isDocumentScrollPage ? "document" : "app"}
-          className={isMapPage ? mapAppContainer : undefined}
+          className={
+            isMapPage || isDocumentScrollPage ? mapAppContainer : undefined
+          }
         >
           <PageTransitionContentBoundary isBlocked={isPageTransitionPending}>
             <AppShell mode={isDocumentScrollPage ? "document" : "app"}>

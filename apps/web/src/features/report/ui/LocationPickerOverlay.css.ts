@@ -1,9 +1,14 @@
 import {
   compactDeviceSelector,
+  desktopLayoutSelector,
+  desktopMediaQuery,
   layoutScale,
 } from "@repo/ui/tokens/layout/layout.css";
 import { vars } from "@repo/ui/vars";
 import { keyframes, style } from "@vanilla-extract/css";
+
+/** 왼쪽 패널을 뺀 지도의 가운데. 컴포넌트의 DESKTOP_LEFT_INSET_PX 와 같은 폭을 쓴다. */
+const DESKTOP_PIN_LEFT = `calc(50% + (${vars.layout.desktopInset} + ${vars.layout.desktopPanelWidth}) / 2)`;
 
 const bounceAnimation = keyframes({
   "0%": { transform: "translateY(0)" },
@@ -33,6 +38,19 @@ export const overlayContainer = style({
       selectors: {
         [compactDeviceSelector]: {
           maxWidth: "100%",
+        },
+      },
+    },
+    // 데스크톱: 덮어 뜨는 창이 아니라 작성 패널 뒤에 늘 깔린 지도다.
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          position: "absolute",
+          left: 0,
+          transform: "none",
+          maxWidth: "none",
+          height: "100%",
+          zIndex: 0,
         },
       },
     },
@@ -87,6 +105,29 @@ export const centerPinContainer = style({
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          left: DESKTOP_PIN_LEFT,
+        },
+      },
+    },
+  },
+});
+
+/** 데스크톱에서 핀 위에 뜨는 안내. 핀 위치에 영향을 주지 않도록 띄운다. */
+export const pinGuide = style({
+  position: "absolute",
+  bottom: "calc(100% + 8px)",
+  padding: `${vars.spacing[8]} ${vars.spacing[12]}`,
+  borderRadius: vars.radius[8],
+  backgroundColor: vars.color.palette.gray[800],
+  color: vars.color.text.white,
+  fontSize: vars.typography.fontSize[14],
+  fontWeight: vars.typography.fontWeight.Medium,
+  lineHeight: "1.4",
+  whiteSpace: "nowrap",
 });
 
 export const centerPin = style({
@@ -116,6 +157,16 @@ export const myLocationButton = style({
   zIndex: 5,
   cursor: "pointer",
   transition: "bottom 0.3s ease",
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          // 확인 패널은 피할 필요가 없고, 오른쪽 아래 네이버 로고만 가리지 않게 한다.
+          bottom: "36px",
+        },
+      },
+    },
+  },
   selectors: {
     "&:disabled": {
       opacity: 0.45,
@@ -137,6 +188,25 @@ export const bottomPanel = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing[16],
+  "@media": {
+    [desktopMediaQuery]: {
+      selectors: {
+        [desktopLayoutSelector]: {
+          left: DESKTOP_PIN_LEFT,
+          right: "auto",
+          width: "400px",
+          transform: "translateX(-50%)",
+        },
+      },
+    },
+  },
+  selectors: {
+    // 작성 패널에서 위치 칸을 누르면 이 패널로 포커스를 옮겨 어디서 정하는지 보인다.
+    "&:focus": {
+      outline: `2px solid ${vars.color.focus}`,
+      outlineOffset: "2px",
+    },
+  },
 });
 
 export const addressInfo = style({
