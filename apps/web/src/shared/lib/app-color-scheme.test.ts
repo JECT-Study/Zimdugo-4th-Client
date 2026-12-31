@@ -4,7 +4,7 @@ const ATTRIBUTE = "data-color-scheme";
 const PREFERENCE_KEY = "zimdugo:map-color-scheme";
 
 /** 환경 변수 값이 불러올 때 스크립트에 박히므로 사례마다 모듈을 새로 불러온다. */
-const loadModule = async (envValue: "true" | "false") => {
+const loadModule = async (envValue: "" | "true" | "false") => {
   vi.stubEnv("VITE_FEATURE_DARK_MODE", envValue);
   vi.resetModules();
   return import("./app-color-scheme");
@@ -81,6 +81,15 @@ describe("앱 전체 테마", () => {
     document.documentElement.removeAttribute(ATTRIBUTE);
     runScript(APP_COLOR_SCHEME_SCRIPT, "?dark=0");
     expect(readAttribute()).toBeNull();
+  });
+
+  it("환경 변수를 정하지 않으면 켜 둔다", async () => {
+    stubSystemDark(true);
+    const { APP_COLOR_SCHEME_SCRIPT } = await loadModule("");
+
+    runScript(APP_COLOR_SCHEME_SCRIPT);
+
+    expect(readAttribute()).toBe("dark");
   });
 
   it("쓰는 중에 테마를 바꾸면 속성을 붙이고 뗀다", async () => {

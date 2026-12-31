@@ -4,15 +4,14 @@ import { COLOR_SCHEME_ATTRIBUTE } from "@repo/ui/tokens/color/color-scheme";
 /**
  * 앱 화면 전체의 다크 테마를 html 속성으로 켜고 끈다.
  *
- * 다크 화면은 PR 여러 개로 나눠 main 에 들어오므로, 전 화면이 갖춰질 때까지 플래그 뒤에
- * 둔다. 플래그가 꺼져 있으면 테마를 다크로 골라도 지금처럼 지도만 어두워진다.
+ * 전 화면이 갖춰져 기본으로 켜 둔다. 문제가 생겼을 때 되돌릴 수 있게 끄는 길만 남긴다.
+ * 끄면 테마를 다크로 골라도 지도만 어두워진다.
  *
- * 켜는 길은 두 가지다.
- * - 배포 단위: 빌드 환경 변수 `VITE_FEATURE_DARK_MODE=true`
- * - 개인 확인: 주소에 `?dark=1` 을 붙이면 이 브라우저에 기억된다. `?dark=0` 으로 끈다.
+ * - 배포 단위: 빌드 환경 변수 `VITE_FEATURE_DARK_MODE=false`
+ * - 개인 확인: 주소에 `?dark=0` 을 붙이면 이 브라우저에 기억된다. `?dark=1` 로 켠다.
  *
  * 플래그는 다크를 쓸 수 있는지만 정한다. 실제로 어두워지는지는 테마 설정이 정한다.
- * 전 화면 공개 후 안정되면 플래그를 걷어 낸다.
+ * 공개 후 안정되면 플래그를 걷어 낸다.
  */
 const DARK_MODE_STORAGE_KEY = "zimdugo:dark-mode";
 const DARK_MODE_QUERY_PARAM = "dark";
@@ -37,7 +36,7 @@ export const THEME_COLOR = {
 } as const;
 
 const isDarkModeEnabledByEnv =
-  import.meta.env.VITE_FEATURE_DARK_MODE === "true";
+  import.meta.env.VITE_FEATURE_DARK_MODE !== "false";
 
 /**
  * 첫 페인트 전에 테마 속성을 붙이는 인라인 스크립트.
