@@ -37,6 +37,8 @@ import {
   centerPin,
   centerPinContainer,
   confirmButton,
+  loadingArea,
+  loadingCover,
   lockedBadge,
   map,
   mapWrapper,
@@ -69,9 +71,7 @@ const DESKTOP_LEFT_INSET_PX =
   Number.parseInt(layoutScale.desktopInset, 10) +
   Number.parseInt(layoutScale.desktopPanelWidth, 10);
 
-/** 안내를 띄워 두는 시간. 첫 방문 안내 스낵바와 같다. */
-const GUIDE_VISIBLE_MS = 6000;
-/** 위치를 정하지 않은 채 지도가 이만큼 멈춰 있으면 안내를 한 번 더 보인다. */
+/** 위치를 정하지 않은 채 지도가 이만큼 멈춰 있으면 안내를 다시 보인다. */
 const GUIDE_REMINDER_MS = 10_000;
 
 const DEFAULT_COORDS = { lat: 37.4979, lng: 127.0276 }; // 강남역 정중앙
@@ -162,7 +162,6 @@ export function LocationPickerOverlay({
   const isLockedRef = useRef(isLocked);
   isLockedRef.current = isLocked;
   const [isGuideVisible, setIsGuideVisible] = useState(false);
-  const hasRemindedGuideRef = useRef(false);
   const hasSelectedLocation = initialCoords != null;
   const leftInsetPx = isEmbedded ? DESKTOP_LEFT_INSET_PX : 0;
   // 지도 이벤트와 위치 콜백은 등록 시점의 값을 붙잡으므로 ref 로 읽는다.
@@ -520,8 +519,8 @@ export function LocationPickerOverlay({
   }, [focusRequestCount]);
 
   /*
-   * 안내는 들어왔을 때와 주소 칸을 눌렀을 때(focusRequestCount) 보인다. 지도를 움직이거나
-   * 시간이 지나면 사라지고, 지도가 멈출 때마다 되살아나지는 않는다.
+   * 안내는 들어왔을 때와 주소 칸을 눌렀을 때(focusRequestCount) 보이고, 지도를 움직이거나
+   * 위치를 정할 때까지 남는다. 시간으로 지우면 멈춰 있는 동안 깜빡이듯 되풀이된다.
    */
   // biome-ignore lint/correctness/useExhaustiveDependencies: focusRequestCount 는 다시 보이라는 신호로만 쓴다
   useEffect(() => {
@@ -530,41 +529,31 @@ export function LocationPickerOverlay({
     setIsGuideVisible(true);
   }, [isEmbedded, isMapInteractive, focusRequestCount]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 떠 있는 동안 다시 누르면 시간을 새로 센다
   useEffect(() => {
-    if (!isGuideVisible) return;
+    if (isLocked) setIsGuideVisible(false);
+  }, [isLocked]);
 
-    const timeoutId = setTimeout(
-      () => setIsGuideVisible(false),
-      GUIDE_VISIBLE_MS,
-    );
-
-    return () => clearTimeout(timeoutId);
-  }, [isGuideVisible, focusRequestCount]);
-
-  // 위치를 정하지 않고 한자리에 머물면 한 번만 더 알린다. 초기화하면 다시 센다.
+  // 위치를 정하지 않고 한자리에 머물면 다시 알린다. 지도를 옮길 때마다 새로 센다.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: currentCoords 는 자리가 바뀌었다는 신호로만 쓴다
   useEffect(() => {
-    if (hasSelectedLocation) {
-      hasRemindedGuideRef.current = false;
-      return;
-    }
     if (
       !isEmbedded ||
       !isMapInteractive ||
       isMapMoving ||
       isGuideVisible ||
-      hasRemindedGuideRef.current
+      hasSelectedLocation
     ) {
       return;
     }
 
-    const timeoutId = setTimeout(() => {
-      hasRemindedGuideRef.current = true;
-      setIsGuideVisible(true);
-    }, GUIDE_REMINDER_MS);
+    const timeoutId = setTimeout(
+      () => setIsGuideVisible(true),
+      GUIDE_REMINDER_MS,
+    );
 
     return () => clearTimeout(timeoutId);
   }, [
+    currentCoords,
     hasSelectedLocation,
     isEmbedded,
     isGuideVisible,
@@ -623,7 +612,6 @@ export function LocationPickerOverlay({
 
   const handleConfirm = () => {
     onSelect(currentAddress, currentCoords);
-    setIsGuideVisible(false);
     // 누른 버튼이 비활성으로 바뀌며 포커스가 문서 본문으로 떨어지지 않게 지도에 남긴다.
     if (isEmbedded) containerRef.current?.focus();
   };
@@ -637,43 +625,31 @@ export function LocationPickerOverlay({
     onClose();
   };
 
+  // 지도가 준비되지 않았거나 현재 위치를 찾는 동안은 핀과 카드가 가리킬 곳이 없다.
+  const isLoading = !isMapInteractive || isLocatingMyPosition;
+  const getLoadingText = () => {
+    if (!isSdkLoaded) {
+      return { label: m.map_loading_aria(), message: m.map_loading_message() };
+    }
+    if (isLocatingMyPosition) {
+      return {
+        label: m.location_loading_aria(),
+        message: m.location_loading_message(),
+      };
+    }
+    return {
+      label: m.report_location_loading(),
+      message: m.report_location_loading(),
+    };
+  };
+
   const isAddressPending = !isMapInteractive || isMapMoving || isGeocoding;
   const isConfirmDisabled = isAddressPending || isLocked;
 
   return (
     <div ref={containerRef} className={overlayContainer} tabIndex={-1}>
-      <div className={mapWrapper} data-locked={isLocked}>
+      <div className={mapWrapper} data-locked={isLocked} inert={isLoading}>
         <div ref={mapRef} className={map} />
-
-        {!isMapInteractive && (
-          <MapLoadingOverlay
-            label={
-              isSdkLoaded ? m.report_location_loading() : m.map_loading_aria()
-            }
-            message={
-              isSdkLoaded
-                ? m.report_location_loading()
-                : m.map_loading_message()
-            }
-          />
-        )}
-        {isLocatingMyPosition && (
-          <MapLoadingOverlay
-            label={m.location_loading_aria()}
-            message={m.location_loading_message()}
-          />
-        )}
-
-        {!isEmbedded && (
-          <button
-            type="button"
-            className={backButton}
-            onClick={handleCloseOverlay}
-            aria-label={m.locker_detail_back_aria()}
-          >
-            <IconChevronLeft13 className={backIcon} />
-          </button>
-        )}
 
         <div className={centerPinContainer}>
           <AnimatePresence>
@@ -745,7 +721,12 @@ export function LocationPickerOverlay({
         </button>
       </div>
 
-      <div ref={bottomPanelRef} className={bottomPanel} tabIndex={-1}>
+      <div
+        ref={bottomPanelRef}
+        className={bottomPanel}
+        tabIndex={-1}
+        inert={isLoading}
+      >
         <div className={addressInfo}>
           <span className={addressLabel}>
             {m.report_location_selected_label()}
@@ -781,6 +762,23 @@ export function LocationPickerOverlay({
           </Button>
         </div>
       </div>
+
+      {isLoading && (
+        <div className={loadingCover}>
+          <MapLoadingOverlay {...getLoadingText()} className={loadingArea} />
+        </div>
+      )}
+
+      {!isEmbedded && (
+        <button
+          type="button"
+          className={backButton}
+          onClick={handleCloseOverlay}
+          aria-label={m.locker_detail_back_aria()}
+        >
+          <IconChevronLeft13 className={backIcon} />
+        </button>
+      )}
 
       <Popup
         isOpen={isLocationPopupOpen}

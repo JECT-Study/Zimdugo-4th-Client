@@ -33,12 +33,18 @@ const mapAreaFallbackStyle: CSSProperties = {
 interface MapLoadingOverlayProps {
   label: string;
   message: string;
+  /** 안내를 지도에서 실제로 보이는 영역의 가운데로 옮길 때 쓴다. */
+  className?: string;
 }
 
-export function MapLoadingOverlay({ label, message }: MapLoadingOverlayProps) {
+export function MapLoadingOverlay({
+  label,
+  message,
+  className,
+}: MapLoadingOverlayProps) {
   return (
     <output
-      className={skeletonContainer}
+      className={[skeletonContainer, className].filter(Boolean).join(" ")}
       style={containerFallbackStyle}
       aria-live="polite"
       aria-label={label}
