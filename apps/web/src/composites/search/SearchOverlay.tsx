@@ -201,6 +201,10 @@ export function SearchOverlay({
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     // 글자 조합 중의 방향키는 입력기의 후보를 고르는 데 쓰인다.
     if (event.nativeEvent.isComposing) return;
+    // Shift+↓ 같은 글자 선택은 입력창에 맡긴다.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
 
     if (moveSearchOptionFocus(event.currentTarget, event.key)) {
       event.preventDefault();

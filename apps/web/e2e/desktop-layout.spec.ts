@@ -824,6 +824,10 @@ test.describe("데스크톱 레이아웃 플래그", () => {
       });
       await expect(option).toBeVisible();
 
+      // 수정키를 함께 누르면 글자 선택이라 포커스를 옮기지 않는다.
+      await page.keyboard.press("Shift+ArrowDown");
+      await expect(overlayInput(page)).toBeFocused();
+
       await page.keyboard.press("ArrowDown");
       await expect(option).toBeFocused();
       await page.keyboard.press("ArrowUp");
