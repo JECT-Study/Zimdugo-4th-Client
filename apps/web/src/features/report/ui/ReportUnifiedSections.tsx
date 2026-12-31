@@ -21,6 +21,7 @@ interface ReportUnifiedSectionsProps {
   onOpenLocationOverlay: () => void;
   onResetLocation: () => void;
   isMapVisible?: boolean;
+  onReturnToLocation?: () => void;
   lockerTypeOptions: Array<{ label: string; value: LockerType }>;
   selectedSizes: SizeCardType[];
   setSelectedSizes: (cards: SizeCardType[]) => void;
@@ -55,6 +56,7 @@ export function ReportUnifiedSections({
   onOpenLocationOverlay,
   onResetLocation,
   isMapVisible,
+  onReturnToLocation,
   lockerTypeOptions,
   selectedSizes,
   setSelectedSizes,
@@ -95,6 +97,7 @@ export function ReportUnifiedSections({
         onOpenOverlay={onOpenLocationOverlay}
         onResetLocation={onResetLocation}
         isMapVisible={isMapVisible}
+        onReturnToLocation={onReturnToLocation}
         sectionServerError={sectionServerErrors.location}
         onFieldChange={() => clearSectionError("location")}
       />

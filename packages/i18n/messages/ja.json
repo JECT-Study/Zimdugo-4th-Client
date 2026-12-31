@@ -109,6 +109,8 @@
   "report_location_select_button": "位置を選択",
   "report_location_loading": "住所を確認しています...",
   "report_location_guide": "地図を動かしてロッカーの位置を合わせてください",
+  "report_location_locked": "位置を固定しました",
+  "report_location_return": "設定した位置に戻る",
   "report_location_agreement": "位置情報の収集と利用に同意（必須）",
   "report_location_selected_label": "選択した位置",
   "report_location_confirming": "位置を設定中...",

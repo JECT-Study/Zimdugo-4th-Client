@@ -76,6 +76,8 @@ function ReportPage() {
   const router = useRouter();
   const isDesktopLayout = useIsDesktopLayout();
   const [mapFocusRequestCount, setMapFocusRequestCount] = useState(0);
+  /** 데스크톱에서 정한 위치를 다시 고르는 중인지. 새로 정할 때까지 기존 값은 남는다. */
+  const [isRepickingLocation, setIsRepickingLocation] = useState(false);
   const [isExitPopupOpen, setIsExitPopupOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -150,11 +152,20 @@ function ReportPage() {
   /** 데스크톱은 지도가 이미 옆에 있어 창을 여는 대신 그 확인 패널을 가리킨다. */
   const handleOpenLocationPicker = () => {
     if (isDesktopLayout) {
+      setIsRepickingLocation(true);
       setMapFocusRequestCount((count) => count + 1);
       return;
     }
 
     setIsAddressOverlayOpen(true);
+  };
+
+  const handleResetLocation = () => {
+    setValue("roadAddress", "", { shouldDirty: true });
+    setValue("latitude", null, { shouldDirty: true });
+    setValue("longitude", null, { shouldDirty: true });
+    clearSectionError("location");
+    setIsRepickingLocation(false);
   };
 
   const handleExitBack = () => {
@@ -250,12 +261,12 @@ function ReportPage() {
                 selectedCoords={selectedCoords}
                 onOpenLocationOverlay={handleOpenLocationPicker}
                 isMapVisible={isDesktopLayout}
-                onResetLocation={() => {
-                  setValue("roadAddress", "", { shouldDirty: true });
-                  setValue("latitude", null, { shouldDirty: true });
-                  setValue("longitude", null, { shouldDirty: true });
-                  clearSectionError("location");
-                }}
+                onReturnToLocation={
+                  selectedCoords !== null && isRepickingLocation
+                    ? () => setIsRepickingLocation(false)
+                    : undefined
+                }
+                onResetLocation={handleResetLocation}
                 lockerTypeOptions={lockerTypeOptions}
                 selectedSizes={sizeTypesToCards(sizeTypes)}
                 setSelectedSizes={(cards) => {
@@ -427,6 +438,10 @@ function ReportPage() {
         {(isDesktopLayout || isAddressOverlayOpen) && (
           <LocationPickerOverlay
             isEmbedded={isDesktopLayout}
+            isLocked={
+              isDesktopLayout && selectedCoords !== null && !isRepickingLocation
+            }
+            onReset={isDesktopLayout ? handleResetLocation : undefined}
             focusRequestCount={mapFocusRequestCount}
             onClose={() => setIsAddressOverlayOpen(false)}
             initialCoords={selectedCoords}
@@ -436,6 +451,7 @@ function ReportPage() {
               setValue("longitude", coords.lng, { shouldDirty: true });
               clearSectionError("location");
               setIsAddressOverlayOpen(false);
+              setIsRepickingLocation(false);
             }}
           />
         )}

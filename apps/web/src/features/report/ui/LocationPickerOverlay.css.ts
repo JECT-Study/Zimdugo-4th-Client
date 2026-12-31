@@ -27,6 +27,8 @@ export const overlayContainer = style({
   backgroundColor: vars.color.bg.default,
   zIndex: 200,
   overflow: "hidden",
+  // 스크립트로만 받는 포커스다. 화면 전체에 테두리를 두르지 않는다.
+  outline: "none",
   selectors: {
     [compactDeviceSelector]: {
       maxWidth: "100%",
@@ -88,11 +90,23 @@ export const mapWrapper = style({
   right: 0,
   bottom: 0,
   backgroundColor: vars.color.palette.gray[100],
+  selectors: {
+    '&[data-locked="true"]': {
+      cursor: "not-allowed",
+    },
+  },
 });
 
 export const map = style({
   width: "100%",
   height: "100%",
+  selectors: {
+    // 끌기·휠·더블클릭·터치를 한꺼번에 막고, 색을 빼 핀만 도드라지게 한다.
+    [`${mapWrapper}[data-locked="true"] &`]: {
+      pointerEvents: "none",
+      filter: "grayscale(0.85) opacity(0.7)",
+    },
+  },
 });
 
 export const centerPinContainer = style({
@@ -126,6 +140,24 @@ export const pinGuide = style({
   color: vars.color.text.white,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
+  lineHeight: "1.4",
+  whiteSpace: "nowrap",
+});
+
+/** 위치가 고정된 동안 핀 위에 남아 있는 표시. 잠깐 뜨는 안내와 색을 달리한다. */
+export const lockedBadge = style({
+  position: "absolute",
+  bottom: "calc(100% + 8px)",
+  display: "flex",
+  alignItems: "center",
+  gap: vars.spacing[4],
+  padding: `${vars.spacing[8]} ${vars.spacing[12]}`,
+  borderRadius: vars.radius.max,
+  backgroundColor: vars.color.bg.default,
+  boxShadow: vars.shadow[2],
+  color: vars.color.text.title,
+  fontSize: vars.typography.fontSize[14],
+  fontWeight: vars.typography.fontWeight.Bold,
   lineHeight: "1.4",
   whiteSpace: "nowrap",
 });
@@ -229,6 +261,16 @@ export const addressText = style({
   minHeight: "27px",
 });
 
+export const panelActions = style({
+  display: "flex",
+  gap: vars.spacing[8],
+});
+
+export const resetButton = style({
+  flexShrink: 0,
+});
+
 export const confirmButton = style({
-  width: "100%",
+  flex: 1,
+  minWidth: 0,
 });

@@ -7,6 +7,7 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { Popup } from "@repo/ui/components/popup";
 import { layoutScale } from "@repo/ui/tokens/layout/layout.css";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMapColorScheme } from "#/entities/map";
 import { normalizeNaverMapLanguage } from "#/entities/map/model/naver-map-language";
@@ -36,11 +37,14 @@ import {
   centerPin,
   centerPinContainer,
   confirmButton,
+  lockedBadge,
   map,
   mapWrapper,
   myLocationButton,
   overlayContainer,
+  panelActions,
   pinGuide,
+  resetButton,
 } from "./LocationPickerOverlay.css.ts";
 
 export interface LocationPickerOverlayProps {
@@ -49,10 +53,14 @@ export interface LocationPickerOverlayProps {
   initialCoords?: { lat: number; lng: number } | null;
   /**
    * 데스크톱에서 작성 패널 뒤에 늘 깔아 두는지. 닫기가 없고, 핀은 패널을 뺀 지도의
-   * 가운데에 선다. 이미 정한 위치에 핀이 있으면 확인 패널을 감춘다.
+   * 가운데에 선다.
    */
   isEmbedded?: boolean;
-  /** 값이 바뀔 때마다 지도 쪽(확인 패널, 없으면 내 위치 버튼)으로 포커스를 옮긴다. */
+  /** 정한 위치에 지도를 고정할지. 끌기·확대·내 위치·확인을 모두 막는다. */
+  isLocked?: boolean;
+  /** 넘기면 확인 버튼 옆에 초기화 버튼을 둔다. */
+  onReset?: () => void;
+  /** 값이 바뀔 때마다 안내를 다시 보이고 확인 패널로 포커스를 옮긴다. */
   focusRequestCount?: number;
 }
 
@@ -60,6 +68,11 @@ export interface LocationPickerOverlayProps {
 const DESKTOP_LEFT_INSET_PX =
   Number.parseInt(layoutScale.desktopInset, 10) +
   Number.parseInt(layoutScale.desktopPanelWidth, 10);
+
+/** 안내를 띄워 두는 시간. 첫 방문 안내 스낵바와 같다. */
+const GUIDE_VISIBLE_MS = 6000;
+/** 위치를 정하지 않은 채 지도가 이만큼 멈춰 있으면 안내를 한 번 더 보인다. */
+const GUIDE_REMINDER_MS = 10_000;
 
 const DEFAULT_COORDS = { lat: 37.4979, lng: 127.0276 }; // 강남역 정중앙
 const PICKER_MAP_ZOOM = 17;
@@ -137,13 +150,20 @@ export function LocationPickerOverlay({
   onSelect,
   initialCoords,
   isEmbedded = false,
+  isLocked = false,
+  onReset,
   focusRequestCount = 0,
 }: LocationPickerOverlayProps) {
   const { colorScheme } = useMapColorScheme();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<naver.maps.Map | null>(null);
   const bottomPanelRef = useRef<HTMLDivElement>(null);
-  const myLocationButtonRef = useRef<HTMLButtonElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isLockedRef = useRef(isLocked);
+  isLockedRef.current = isLocked;
+  const [isGuideVisible, setIsGuideVisible] = useState(false);
+  const hasRemindedGuideRef = useRef(false);
+  const hasSelectedLocation = initialCoords != null;
   const leftInsetPx = isEmbedded ? DESKTOP_LEFT_INSET_PX : 0;
   // 지도 이벤트와 위치 콜백은 등록 시점의 값을 붙잡으므로 ref 로 읽는다.
   const leftInsetRef = useRef(leftInsetPx);
@@ -152,6 +172,8 @@ export function LocationPickerOverlay({
   const geocodeRetryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  /** 마지막으로 보낸 주소 요청. 늦게 온 이전 응답이 지금 핀의 주소를 덮지 않게 한다. */
+  const latestGeocodeIdRef = useRef(0);
   const isMountedRef = useRef(true);
   const colorSchemeRef = useRef(colorScheme);
   colorSchemeRef.current = colorScheme;
@@ -289,6 +311,8 @@ export function LocationPickerOverlay({
         return;
       }
 
+      latestGeocodeIdRef.current += 1;
+      const geocodeId = latestGeocodeIdRef.current;
       setIsGeocoding(true);
       window.naver.maps.Service.reverseGeocode(
         {
@@ -303,6 +327,10 @@ export function LocationPickerOverlay({
           response: naver.maps.Service.ReverseGeocodeResponse,
         ) => {
           if (!isMountedRef.current) return;
+          if (geocodeId !== latestGeocodeIdRef.current) {
+            onSettled?.();
+            return;
+          }
           setIsGeocoding(false);
 
           if (status === window.naver.maps.Service.Status.OK) {
@@ -332,7 +360,10 @@ export function LocationPickerOverlay({
 
   const movePinTo = useCallback((coords: { lat: number; lng: number }) => {
     const map = mapInstanceRef.current;
-    if (map) moveMapUnderPin(map, coords, leftInsetRef.current);
+    // 늦게 도착한 현재 위치가 이미 정한 위치를 밀어내지 않게 한다.
+    if (map && !isLockedRef.current) {
+      moveMapUnderPin(map, coords, leftInsetRef.current);
+    }
   }, []);
 
   const attachMapListeners = useCallback(
@@ -340,12 +371,14 @@ export function LocationPickerOverlay({
       window.naver.maps.Event.addListener(map, "dragstart", () => {
         setIsMapMoving(true);
         setIsCentered(false);
+        setIsGuideVisible(false);
       });
 
       // 핀이 지도 중심에 있지 않거나 커서 쪽으로 확대하면 줌만으로도 핀 좌표가 바뀐다.
       // 멈출 때까지(idle) 확인을 막지 않으면 조작 전 좌표가 제출된다.
       window.naver.maps.Event.addListener(map, "zoomstart", () => {
         setIsMapMoving(true);
+        setIsGuideVisible(false);
       });
 
       window.naver.maps.Event.addListener(map, "idle", () => {
@@ -483,10 +516,81 @@ export function LocationPickerOverlay({
   }, [leftInsetPx]);
 
   useEffect(() => {
-    if (focusRequestCount === 0) return;
-    // 이미 정한 위치에 핀이 있으면 확인 패널이 없다. 늘 있는 지도 버튼으로 보낸다.
-    (bottomPanelRef.current ?? myLocationButtonRef.current)?.focus();
+    if (focusRequestCount > 0) bottomPanelRef.current?.focus();
   }, [focusRequestCount]);
+
+  /*
+   * 안내는 들어왔을 때와 주소 칸을 눌렀을 때(focusRequestCount) 보인다. 지도를 움직이거나
+   * 시간이 지나면 사라지고, 지도가 멈출 때마다 되살아나지는 않는다.
+   */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focusRequestCount 는 다시 보이라는 신호로만 쓴다
+  useEffect(() => {
+    if (!isEmbedded || !isMapInteractive || isLockedRef.current) return;
+
+    setIsGuideVisible(true);
+  }, [isEmbedded, isMapInteractive, focusRequestCount]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 떠 있는 동안 다시 누르면 시간을 새로 센다
+  useEffect(() => {
+    if (!isGuideVisible) return;
+
+    const timeoutId = setTimeout(
+      () => setIsGuideVisible(false),
+      GUIDE_VISIBLE_MS,
+    );
+
+    return () => clearTimeout(timeoutId);
+  }, [isGuideVisible, focusRequestCount]);
+
+  // 위치를 정하지 않고 한자리에 머물면 한 번만 더 알린다. 초기화하면 다시 센다.
+  useEffect(() => {
+    if (hasSelectedLocation) {
+      hasRemindedGuideRef.current = false;
+      return;
+    }
+    if (
+      !isEmbedded ||
+      !isMapInteractive ||
+      isMapMoving ||
+      isGuideVisible ||
+      hasRemindedGuideRef.current
+    ) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      hasRemindedGuideRef.current = true;
+      setIsGuideVisible(true);
+    }, GUIDE_REMINDER_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    hasSelectedLocation,
+    isEmbedded,
+    isGuideVisible,
+    isMapInteractive,
+    isMapMoving,
+  ]);
+
+  // 다시 고르다 되돌아오거나, 작성하던 값이 지도보다 늦게 복원되면 지도가 다른 곳을
+  // 비춘 채 고정된다. 정한 위치로 맞춰 준다.
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!isLocked || !isMapInteractive || !map || !initialCoords) return;
+    if (
+      isSamePosition(
+        getPinCoordinates(map, leftInsetRef.current),
+        initialCoords,
+      )
+    ) {
+      return;
+    }
+
+    // 이 이동은 dragstart·zoomstart 를 내지 않는다. 멈추기(idle) 전에 다시 고르기를 열면
+    // 이동 전 좌표가 확정되므로 여기서 직접 막는다.
+    setIsMapMoving(true);
+    moveMapUnderPin(map, initialCoords, leftInsetRef.current);
+  }, [initialCoords, isLocked, isMapInteractive]);
 
   const handleMyLocation = () => {
     if (!isMapInteractive || !navigator.geolocation) return;
@@ -519,8 +623,14 @@ export function LocationPickerOverlay({
 
   const handleConfirm = () => {
     onSelect(currentAddress, currentCoords);
-    // 확인 패널이 사라지며 포커스가 문서 본문으로 떨어지지 않게 지도에 남긴다.
-    if (isEmbedded) myLocationButtonRef.current?.focus();
+    setIsGuideVisible(false);
+    // 누른 버튼이 비활성으로 바뀌며 포커스가 문서 본문으로 떨어지지 않게 지도에 남긴다.
+    if (isEmbedded) containerRef.current?.focus();
+  };
+
+  const handleReset = () => {
+    onReset?.();
+    containerRef.current?.focus();
   };
 
   const handleCloseOverlay = () => {
@@ -528,13 +638,11 @@ export function LocationPickerOverlay({
   };
 
   const isAddressPending = !isMapInteractive || isMapMoving || isGeocoding;
-  const isConfirmDisabled = isAddressPending;
-  const isPinOnSelected =
-    isEmbedded && !isMapMoving && isSamePosition(initialCoords, currentCoords);
+  const isConfirmDisabled = isAddressPending || isLocked;
 
   return (
-    <div className={overlayContainer}>
-      <div className={mapWrapper}>
+    <div ref={containerRef} className={overlayContainer} tabIndex={-1}>
+      <div className={mapWrapper} data-locked={isLocked}>
         <div ref={mapRef} className={map} />
 
         {!isMapInteractive && (
@@ -568,8 +676,44 @@ export function LocationPickerOverlay({
         )}
 
         <div className={centerPinContainer}>
-          {isEmbedded && !initialCoords && isMapInteractive && !isMapMoving && (
-            <span className={pinGuide}>{m.report_location_guide()}</span>
+          <AnimatePresence>
+            {isGuideVisible && !isLocked && (
+              <motion.span
+                className={pinGuide}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                {m.report_location_guide()}
+              </motion.span>
+            )}
+          </AnimatePresence>
+          {isLocked && isMapInteractive && (
+            <span className={lockedBadge}>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4.5 6V4.25a2.5 2.5 0 0 1 5 0V6"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <rect
+                  x="2.5"
+                  y="6"
+                  width="9"
+                  height="6.5"
+                  rx="1.5"
+                  fill="currentColor"
+                />
+              </svg>
+              {m.report_location_locked()}
+            </span>
           )}
           <IconNavigationPin40
             className={[
@@ -582,11 +726,10 @@ export function LocationPickerOverlay({
         </div>
 
         <button
-          ref={myLocationButtonRef}
           type="button"
           className={myLocationButton}
           onClick={handleMyLocation}
-          disabled={!isMapInteractive || isLocatingMyPosition}
+          disabled={!isMapInteractive || isLocatingMyPosition || isLocked}
           aria-busy={isLocatingMyPosition}
           aria-label={m.home_my_location_aria()}
         >
@@ -602,16 +745,28 @@ export function LocationPickerOverlay({
         </button>
       </div>
 
-      {!isPinOnSelected && (
-        <div ref={bottomPanelRef} className={bottomPanel} tabIndex={-1}>
-          <div className={addressInfo}>
-            <span className={addressLabel}>
-              {m.report_location_selected_label()}
-            </span>
-            <div className={addressText}>
-              {isAddressPending ? m.report_location_loading() : currentAddress}
-            </div>
+      <div ref={bottomPanelRef} className={bottomPanel} tabIndex={-1}>
+        <div className={addressInfo}>
+          <span className={addressLabel}>
+            {m.report_location_selected_label()}
+          </span>
+          <div className={addressText}>
+            {isAddressPending ? m.report_location_loading() : currentAddress}
           </div>
+        </div>
+        <div className={panelActions}>
+          {onReset && (
+            <Button
+              className={resetButton}
+              variant="filled"
+              intent="neutral"
+              size="L"
+              onPress={handleReset}
+              isDisabled={!hasSelectedLocation}
+            >
+              {m.search_filter_reset()}
+            </Button>
+          )}
           <Button
             className={confirmButton}
             variant="filled"
@@ -625,7 +780,7 @@ export function LocationPickerOverlay({
               : m.report_location_confirm_button()}
           </Button>
         </div>
-      )}
+      </div>
 
       <Popup
         isOpen={isLocationPopupOpen}
