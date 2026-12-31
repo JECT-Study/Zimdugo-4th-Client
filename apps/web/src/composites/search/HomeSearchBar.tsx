@@ -66,9 +66,9 @@ const fallbackButtonInlineStyle: CSSProperties = {
   minHeight: "48px",
   boxSizing: "border-box",
   padding: "10px 16px",
-  border: "2px solid #d9d9d9",
+  border: "2px solid var(--first-paint-border, #d9d9d9)",
   borderRadius: "8px",
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--first-paint-surface, #ffffff)",
   color: "#8e8e8e",
   cursor: "pointer",
 };

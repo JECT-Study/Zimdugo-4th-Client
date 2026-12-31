@@ -1,5 +1,6 @@
 import { m } from "@repo/i18n";
 import { Button } from "@repo/ui/components/button";
+import { vars } from "@repo/ui/vars";
 import { useRef } from "react";
 import { useReportSectionError } from "#/features/report/model/useReportSectionError";
 import { ReportSectionErrorReserve } from "./ReportSectionErrorReserve";
@@ -92,7 +93,7 @@ export function ReportLocationSection({
           <span
             className={addressTextContent}
             style={{
-              color: address ? "#16181C" : "#8E8E8E",
+              color: address ? vars.color.text.title : vars.color.text.surface,
             }}
           >
             {address || m.report_location_select_placeholder()}

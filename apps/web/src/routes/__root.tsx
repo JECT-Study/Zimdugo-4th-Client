@@ -100,6 +100,9 @@ const CRITICAL_LAYOUT_CSS = `
     color-scheme: dark;
     --first-paint-surface: ${DARK_FIRST_PAINT_COLORS.surface};
     --first-paint-border: ${DARK_FIRST_PAINT_COLORS.border};
+    --first-paint-spinner: ${DARK_FIRST_PAINT_COLORS.spinner};
+    --first-paint-muted: ${DARK_FIRST_PAINT_COLORS.muted};
+    --first-paint-map: ${DARK_FIRST_PAINT_COLORS.map};
     --skeleton-base: ${DARK_FIRST_PAINT_COLORS.skeletonBase};
     --skeleton-highlight: ${DARK_FIRST_PAINT_COLORS.skeletonHighlight};
   }

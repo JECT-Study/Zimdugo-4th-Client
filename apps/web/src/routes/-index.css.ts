@@ -12,7 +12,7 @@ import { MAP_CONTROL_BOTTOM } from "#/entities/map/ui/map-control-stack-fallback
 export const mapContainer = style({
   width: "100%",
   height: "100%",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--first-paint-map, #f0f0f0)",
   flex: 1,
   touchAction: "none",
   WebkitUserSelect: "none",

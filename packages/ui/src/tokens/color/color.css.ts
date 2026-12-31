@@ -62,6 +62,10 @@ export const DARK_FIRST_PAINT_COLORS = {
   page: darkGray[100],
   surface: darkGray[200],
   border: darkGray[300],
+  spinner: darkGray[700],
+  muted: darkGray[600],
+  /** 네이버 다크 지도 스타일의 바탕색 */
+  map: "#2A2B2E",
   skeletonBase: darkGray[300],
   skeletonHighlight: darkGray[400],
 } as const;
@@ -198,6 +202,11 @@ createGlobalTheme(darkColorSchemeSelector, semantic, {
 globalStyle(darkColorSchemeSelector, {
   colorScheme: "dark",
   vars: {
+    "--first-paint-surface": DARK_FIRST_PAINT_COLORS.surface,
+    "--first-paint-border": DARK_FIRST_PAINT_COLORS.border,
+    "--first-paint-spinner": DARK_FIRST_PAINT_COLORS.spinner,
+    "--first-paint-muted": DARK_FIRST_PAINT_COLORS.muted,
+    "--first-paint-map": DARK_FIRST_PAINT_COLORS.map,
     "--skeleton-base": DARK_FIRST_PAINT_COLORS.skeletonBase,
     "--skeleton-highlight": DARK_FIRST_PAINT_COLORS.skeletonHighlight,
   },

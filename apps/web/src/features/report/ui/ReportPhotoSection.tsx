@@ -1,6 +1,7 @@
 import { m } from "@repo/i18n";
 import { IconNavigationRefresh24, IconX16 } from "@repo/ui/assets/icons";
 import { Checkbox } from "@repo/ui/components/checkbox";
+import { vars } from "@repo/ui/vars";
 import { useNavigate } from "@tanstack/react-router";
 import type { ChangeEvent, RefObject } from "react";
 import { useReportSectionError } from "#/features/report/model/useReportSectionError";
@@ -82,7 +83,7 @@ export function ReportPhotoSection({
         <span
           style={{
             fontSize: "12px",
-            color: "#ADB5BD",
+            color: "var(--first-paint-muted, #ADB5BD)",
             marginLeft: "8px",
             fontWeight: "normal",
           }}
@@ -136,10 +137,12 @@ export function ReportPhotoSection({
                   >
                     <path
                       d="M9 9V3H11V9H17V11H11V17H9V11H3V9H9Z"
-                      fill="#8E8E8E"
+                      fill={vars.color.icon.default}
                     />
                   </svg>
-                  <span style={{ fontSize: "12px", color: "#8E8E8E" }}>
+                  <span
+                    style={{ fontSize: "12px", color: vars.color.text.surface }}
+                  >
                     {m.report_photo_upload()}
                   </span>
                 </>

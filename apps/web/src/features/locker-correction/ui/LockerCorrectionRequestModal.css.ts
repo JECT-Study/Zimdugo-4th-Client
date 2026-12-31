@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { vars } from "@repo/ui/vars";
 import { globalStyle, style } from "@vanilla-extract/css";
 
@@ -31,6 +32,11 @@ export const container = style({
   borderRadius: "20px",
   backgroundColor: vars.color.bg.default,
   boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      boxShadow: vars.shadow[3],
+    },
+  },
 });
 
 export const header = style({
