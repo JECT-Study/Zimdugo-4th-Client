@@ -7,8 +7,8 @@ export const iconSvgFixed = style({
   flexShrink: 0,
 });
 
-/** 핀 마커의 뚫린 안쪽. 라이트는 바탕이 비치고, 다크에서는 흰색을 채워 핀을 살린다. */
-export const markerInner = style({
+/** 핀·로고·가방 아이콘의 뚫린 안쪽. 라이트는 바탕이 비치고, 다크에서는 흰색을 채워 모양을 살린다. */
+export const iconInner = style({
   fill: "transparent",
   selectors: {
     [`${darkColorSchemeSelector} &`]: { fill: color.icon.white },
