@@ -49,6 +49,10 @@ const darkGray = {
   300: "#2C2E34",
   400: "#3A3D44",
   500: "#5E626A",
+  /** 화면 표면(200) 위에서 3:1 을 넘는 가장 어두운 단계. 옅은 아이콘용 */
+  530: "#74787F",
+  /** 화면 표면(200) 위에서 4.5:1 을 넘는 단계. 옅은 글자용 */
+  550: "#858991",
   600: "#9A9EA6",
   700: "#C9CCD1",
   800: "#F2F3F5",
@@ -161,12 +165,12 @@ createGlobalTheme(darkColorSchemeSelector, semantic, {
     white: palette.gray["100"],
     error: palette.red["300"],
     assistant: palette.blue["300"],
-    disable: darkGray[500],
+    disable: darkGray[550],
   },
   focus: palette.green["500"],
   icon: {
     primary: palette.green["500"],
-    lighten: darkGray[500],
+    lighten: darkGray[530],
     default: darkGray[600],
     black: darkGray[800],
     bg: darkGray[300],
