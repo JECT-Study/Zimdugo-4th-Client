@@ -279,13 +279,12 @@ export const indoorOutdoorChip = style({
   maxWidth: "calc(50% - 28px)",
 });
 
-export const photoSectionContent = style({
+export const locationSectionContent = style({
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   gap: vars.spacing[12],
-  width: "280px",
-  margin: "0 auto",
+  width: "100%",
 });
 
 export const locationTextButton = style({
@@ -299,11 +298,6 @@ export const locationTextButton = style({
   alignItems: "center",
   justifyContent: "space-between",
   cursor: "pointer",
-  selectors: {
-    "&:disabled": {
-      cursor: "default",
-    },
-  },
 });
 
 export const floorControlRow = style({

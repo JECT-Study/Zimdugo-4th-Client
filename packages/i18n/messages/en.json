@@ -109,6 +109,8 @@
   "report_location_select_button": "Select location",
   "report_location_loading": "Checking address...",
   "report_location_guide": "Move the map to set the locker location",
+  "report_location_locked": "Location locked",
+  "report_location_return": "Back to set location",
   "report_location_agreement": "Agree to location info collection (Required)",
   "report_location_selected_label": "Selected location",
   "report_location_confirming": "Setting location...",
