@@ -96,6 +96,23 @@ describe("앱 전체 테마", () => {
     expect(readAttribute()).toBeNull();
   });
 
+  it("테마를 바꾸면 브라우저 주소창 색도 함께 바꾼다", async () => {
+    stubSystemDark(false);
+    const themeColor = document.createElement("meta");
+    themeColor.name = "theme-color";
+    document.head.append(themeColor);
+    const { APP_COLOR_SCHEME_SCRIPT, applyAppColorScheme, THEME_COLOR } =
+      await loadModule("true");
+    runScript(APP_COLOR_SCHEME_SCRIPT);
+
+    applyAppColorScheme("dark");
+    expect(themeColor.content).toBe(THEME_COLOR.dark);
+
+    applyAppColorScheme("light");
+    expect(themeColor.content).toBe(THEME_COLOR.light);
+    themeColor.remove();
+  });
+
   it("하이드레이션 실패로 속성이 지워지면 다시 붙인다", async () => {
     stubSystemDark(true);
     const { APP_COLOR_SCHEME_SCRIPT, restoreAppColorSchemeAttribute } =

@@ -258,7 +258,7 @@ export const settingRowValue = style({
 export const versionText = style({
   marginTop: vars.spacing[16],
   paddingLeft: vars.spacing[16],
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[12],
   lineHeight: vars.typography.lineHeight.normal,
 });

@@ -1,3 +1,4 @@
+import { DARK_FIRST_PAINT_COLORS } from "@repo/ui/tokens/color/color.css";
 import { COLOR_SCHEME_ATTRIBUTE } from "@repo/ui/tokens/color/color-scheme";
 
 /**
@@ -28,6 +29,12 @@ export const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
  */
 const DARK_MODE_DECISION_KEY = "__zimdugoDarkMode";
 const COLOR_SCHEME_SYNC_KEY = "__zimdugoSyncColorScheme";
+
+/** 브라우저 주소창과 상태 표시줄 색. 다크에서는 화면 표면과 이어지게 한다. */
+export const THEME_COLOR = {
+  light: "#3bd569",
+  dark: DARK_FIRST_PAINT_COLORS.surface,
+} as const;
 
 const isDarkModeEnabledByEnv =
   import.meta.env.VITE_FEATURE_DARK_MODE === "true";
@@ -89,6 +96,12 @@ export const restoreAppColorSchemeAttribute = () => {
   if (typeof sync === "function") sync();
 };
 
+const setThemeColor = (themeColor: string) => {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", themeColor);
+};
+
 /** 지금 테마를 화면 전체에 적용한다. 플래그가 꺼져 있으면 늘 라이트로 둔다. */
 export const applyAppColorScheme = (colorScheme: "light" | "dark") => {
   const isEnabled =
@@ -97,8 +110,10 @@ export const applyAppColorScheme = (colorScheme: "light" | "dark") => {
 
   if (isEnabled && colorScheme === "dark") {
     document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, "dark");
+    setThemeColor(THEME_COLOR.dark);
     return;
   }
 
   document.documentElement.removeAttribute(COLOR_SCHEME_ATTRIBUTE);
+  setThemeColor(THEME_COLOR.light);
 };

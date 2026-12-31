@@ -39,6 +39,7 @@ import {
   APP_COLOR_SCHEME_SCRIPT,
   applyAppColorScheme,
   restoreAppColorSchemeAttribute,
+  THEME_COLOR,
 } from "#/shared/lib/app-color-scheme";
 import {
   COMPACT_DEVICE_LAYOUT_SCRIPT,
@@ -227,7 +228,7 @@ export const Route = createRootRouteWithContext<{
         },
         {
           name: "theme-color",
-          content: "#3bd569",
+          content: THEME_COLOR.light,
         },
         // iOS Safari는 홈 화면에 추가된 PWA에서만 웹 푸시를 허용하므로
         // 설치형 실행에 필요한 메타를 함께 내려준다.
