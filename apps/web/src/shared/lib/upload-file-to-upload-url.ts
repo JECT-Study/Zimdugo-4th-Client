@@ -28,7 +28,7 @@ const UPLOAD_OBJECT_PREFIXES = {
   LOCKER_REPORT: "reports/",
 } as const satisfies Record<UploadCategory, string>;
 
-const DEFAULT_UPLOAD_TARGET = {
+export const DEFAULT_UPLOAD_TARGET = {
   hostname: "objectstorage.ap-osaka-1.oraclecloud.com",
   namespace: "axuj36gr8lmm",
   bucket: "zimdugo-bucket",

@@ -5,7 +5,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { createSecurityHeaders } from "./src/shared/lib/security-headers.ts";
 import { PROTECTED_PATHS } from "./src/shared/model/protected-paths.ts";
 
 const LOCALES = ["ko", "en", "ja", "zh", "zh-TW"] as const;
@@ -35,6 +36,28 @@ const API_BASE_URL =
  * 나중에 프로덕션까지 보호를 켠다면 이 조건도 함께 넓혀야 한다.
  */
 const IS_PROTECTED_DEPLOYMENT = process.env.VERCEL_ENV === "preview";
+
+const SECURITY_HEADERS = createSecurityHeaders({
+  apiBaseUrl: API_BASE_URL,
+  uploadHost: process.env.VITE_UPLOAD_HOST,
+});
+/**
+ * 로컬 프리뷰(e2e 포함)에도 운영과 같은 보안 헤더를 붙인다.
+ *
+ * 운영은 아래 `vercel.config.routes` 가 붙인다. 프리뷰는 정적 파일을 Vite 가 직접
+ * 답하고, Nitro routeRules 는 404·리다이렉트에 헤더를 싣지 않아 맨 앞에서 붙인다.
+ */
+const previewSecurityHeaders = (): Plugin => ({
+  name: "zimdugo:preview-security-headers",
+  configurePreviewServer(server) {
+    server.middlewares.use((_request, response, next) => {
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        response.setHeader(name, value);
+      }
+      next();
+    });
+  },
+});
 
 const localizeHref = (path: string, { locale }: { locale: string }) => {
   if (locale === "ko") return path;
@@ -87,12 +110,20 @@ const config = defineConfig({
   },
   plugins: [
     devtools(),
+    previewSecurityHeaders(),
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
       vercel: {
         config: {
           version: 3,
           routes: [
+            {
+              // 정적 파일은 함수를 거치지 않아 서버 코드로는 헤더를 붙일 수 없다.
+              // 맨 앞에서 모든 경로에 붙이고, continue 로 아래 규칙을 이어 간다.
+              src: "^/.*$",
+              headers: SECURITY_HEADERS,
+              continue: true,
+            },
             {
               // 서비스 워커 스크립트는 캐시되면 갱신이 지연된다. 페이로드 스키마가 바뀌었을
               // 때 구형 워커가 남아 잘못 표시하는 것을 막으려면 매 요청 재검증해야 한다.
