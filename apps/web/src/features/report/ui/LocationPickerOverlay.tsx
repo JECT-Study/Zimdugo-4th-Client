@@ -159,6 +159,9 @@ export function LocationPickerOverlay({
   const mapInstanceRef = useRef<naver.maps.Map | null>(null);
   const bottomPanelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const handledFocusRequestRef = useRef(0);
+  /** 로딩 중에 포커스 요청을 받았을 때 포커스가 있던 곳. */
+  const deferredFocusOriginRef = useRef<Element | null>(null);
   const isLockedRef = useRef(isLocked);
   isLockedRef.current = isLocked;
   const [isGuideVisible, setIsGuideVisible] = useState(false);
@@ -214,6 +217,8 @@ export function LocationPickerOverlay({
   const isMapInteractiveRef = useRef(isMapInteractive);
   isMapInteractiveRef.current = isMapInteractive;
   const isLocatingMyPosition = locationRequestStatus === "pending";
+  // 지도가 준비되지 않았거나 현재 위치를 찾는 동안은 핀과 카드가 가리킬 곳이 없다.
+  const isLoading = !isMapInteractive || isLocatingMyPosition;
 
   const completeInitialSetup = useCallback(() => {
     if (hasCompletedInitialSetupRef.current) return;
@@ -514,9 +519,22 @@ export function LocationPickerOverlay({
     appliedLeftInsetRef.current = leftInsetPx;
   }, [leftInsetPx]);
 
+  // 로딩 중에는 확인 패널이 inert 라 포커스를 받지 못한다. 요청을 미뤘다가 한 번만 옮기고,
+  // 그 사이 다른 칸으로 넘어갔으면 입력을 끊지 않도록 그대로 둔다.
   useEffect(() => {
-    if (focusRequestCount > 0) bottomPanelRef.current?.focus();
-  }, [focusRequestCount]);
+    if (focusRequestCount === handledFocusRequestRef.current) return;
+    if (isLoading) {
+      deferredFocusOriginRef.current = document.activeElement;
+      return;
+    }
+
+    const origin = deferredFocusOriginRef.current;
+    handledFocusRequestRef.current = focusRequestCount;
+    deferredFocusOriginRef.current = null;
+    if (origin && origin !== document.activeElement) return;
+
+    bottomPanelRef.current?.focus();
+  }, [focusRequestCount, isLoading]);
 
   /*
    * 안내는 들어왔을 때와 주소 칸을 눌렀을 때(focusRequestCount) 보이고, 지도를 움직이거나
@@ -625,8 +643,6 @@ export function LocationPickerOverlay({
     onClose();
   };
 
-  // 지도가 준비되지 않았거나 현재 위치를 찾는 동안은 핀과 카드가 가리킬 곳이 없다.
-  const isLoading = !isMapInteractive || isLocatingMyPosition;
   const getLoadingText = () => {
     if (!isSdkLoaded) {
       return { label: m.map_loading_aria(), message: m.map_loading_message() };
