@@ -199,7 +199,7 @@ export function HomeSearchBar({
               <IconChevronLeft13 />
             </button>
           ) : null}
-          <div className={searchInputFrame}>
+          <div className={searchInputFrame} data-search-trigger="">
             <SearchFieldTrigger
               className={[
                 searchField,

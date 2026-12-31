@@ -7,7 +7,11 @@ import type {
   SearchPlaceResultItem,
 } from "#/composites/search/search-list-model";
 import { SearchListRecent } from "./SearchListRecent";
-import { SearchListResult, SearchLockerResult } from "./SearchListResult";
+import {
+  SearchListResult,
+  SearchListResults,
+  SearchLockerResult,
+} from "./SearchListResult";
 
 const PLACE: SearchPlaceResultItem = {
   itemType: "PLACE",
@@ -73,6 +77,24 @@ describe("검색 목록의 줄", () => {
 
     expect(handlePress).toHaveBeenCalledOnce();
     expect(handleRemove).toHaveBeenCalledOnce();
+  });
+
+  it("상세가 열린 보관함의 줄만 현재 항목으로 표시한다", () => {
+    render(
+      <SearchListResults
+        items={[PLACE, STANDALONE_LOCKER]}
+        selectedLockerId={102}
+      />,
+    );
+
+    const currentRows = screen
+      .getAllByRole("button")
+      .filter((row) => row.getAttribute("aria-current") === "true");
+
+    expect(currentRows).toHaveLength(1);
+    expect(currentRows[0]?.getAttribute("aria-label")).toContain(
+      "COEX East Gate locker",
+    );
   });
 
   it("장소의 보관함은 아코디언 없이 하위 줄로 그린다", () => {

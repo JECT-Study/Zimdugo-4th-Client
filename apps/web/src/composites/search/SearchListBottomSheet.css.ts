@@ -18,7 +18,9 @@ export const listScrollArea = style({
   WebkitOverflowScrolling: "touch",
   overscrollBehavior: "contain",
   touchAction: "pan-y",
-  padding: `${vars.spacing[20]} 0`,
+  // 줄 배경이 패널 끝까지 닿도록 양옆 여백을 이 안에 둔다. 내용 자리는 그대로다.
+  margin: `0 calc(${vars.spacing[20]} * -1)`,
+  padding: vars.spacing[20],
   msOverflowStyle: "none",
   scrollbarWidth: "none",
   selectors: {
@@ -32,6 +34,8 @@ export const listStack = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing[4],
+  // 줄 배경(zIndex -1)이 패널 뒤로 숨지 않게 가둔다.
+  isolation: "isolate",
 });
 
 export const headerLeadingRow = style({

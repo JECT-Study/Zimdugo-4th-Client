@@ -9,7 +9,6 @@ export const root = style({
   minHeight: "72px",
   padding: `${vars.spacing[8]} ${vars.spacing[20]}`,
   border: 0,
-  borderRadius: "6px",
   boxSizing: "border-box",
   background: "transparent",
   color: "inherit",
@@ -17,8 +16,14 @@ export const root = style({
   cursor: "pointer",
   outline: "none",
   selectors: {
+    // data-hovered 는 마우스에서만 붙는다. 터치 기기에서는 눌린 자국이 남지 않는다.
+    "&[data-hovered]": {
+      backgroundColor: vars.color.bg.surface,
+    },
+    // 투명 테두리는 배경색을 지우는 고대비 모드에서만 보인다.
     "&[data-focus-visible]": {
-      boxShadow: `inset 0 0 0 2px ${vars.color.focus}`,
+      backgroundColor: vars.color.bg.subtle,
+      outline: "2px solid transparent",
     },
   },
 });

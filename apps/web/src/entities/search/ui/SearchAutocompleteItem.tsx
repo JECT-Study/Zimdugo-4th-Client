@@ -69,6 +69,7 @@ export function SearchAutocompleteItem({
       className={[root, className].filter(Boolean).join(" ")}
       onPress={handlePress}
       aria-label={ariaLabel}
+      data-search-option=""
     >
       <span className={leadingContent}>
         <span className={marker} aria-hidden="true">
