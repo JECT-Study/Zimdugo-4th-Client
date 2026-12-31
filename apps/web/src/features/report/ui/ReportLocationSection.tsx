@@ -1,5 +1,6 @@
 import { m } from "@repo/i18n";
 import { Button } from "@repo/ui/components/button";
+import { useRef } from "react";
 import { useReportSectionError } from "#/features/report/model/useReportSectionError";
 import { ReportSectionErrorReserve } from "./ReportSectionErrorReserve";
 import { ReportSectionTitleRow } from "./ReportSectionTitleRow";
@@ -31,6 +32,7 @@ export function ReportLocationSection({
   sectionServerError,
   onFieldChange,
 }: ReportLocationSectionProps) {
+  const addressButtonRef = useRef<HTMLButtonElement>(null);
   const errorMessage = useReportSectionError(
     ["roadAddress", "latitude", "longitude"],
     sectionServerError,
@@ -46,6 +48,8 @@ export function ReportLocationSection({
   const handleResetLocation = () => {
     onFieldChange?.();
     onResetLocation();
+    // 지도가 옆에 있으면 초기화 버튼이 사라진다. 포커스가 문서 본문으로 떨어지지 않게 한다.
+    if (isMapVisible) addressButtonRef.current?.focus();
   };
 
   const handleLocationButtonPress = () => {
@@ -73,6 +77,7 @@ export function ReportLocationSection({
       </ReportSectionTitleRow>
       <div className={photoSectionContent}>
         <button
+          ref={addressButtonRef}
           type="button"
           className={locationTextButton}
           onClick={handleOpenLocationOverlay}

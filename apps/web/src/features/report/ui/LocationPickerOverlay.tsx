@@ -52,7 +52,7 @@ export interface LocationPickerOverlayProps {
    * 가운데에 선다. 이미 정한 위치에 핀이 있으면 확인 패널을 감춘다.
    */
   isEmbedded?: boolean;
-  /** 값이 바뀔 때마다 확인 패널로 포커스를 옮긴다. */
+  /** 값이 바뀔 때마다 지도 쪽(확인 패널, 없으면 내 위치 버튼)으로 포커스를 옮긴다. */
   focusRequestCount?: number;
 }
 
@@ -143,6 +143,7 @@ export function LocationPickerOverlay({
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<naver.maps.Map | null>(null);
   const bottomPanelRef = useRef<HTMLDivElement>(null);
+  const myLocationButtonRef = useRef<HTMLButtonElement>(null);
   const leftInsetPx = isEmbedded ? DESKTOP_LEFT_INSET_PX : 0;
   // 지도 이벤트와 위치 콜백은 등록 시점의 값을 붙잡으므로 ref 로 읽는다.
   const leftInsetRef = useRef(leftInsetPx);
@@ -341,6 +342,12 @@ export function LocationPickerOverlay({
         setIsCentered(false);
       });
 
+      // 핀이 지도 중심에 있지 않거나 커서 쪽으로 확대하면 줌만으로도 핀 좌표가 바뀐다.
+      // 멈출 때까지(idle) 확인을 막지 않으면 조작 전 좌표가 제출된다.
+      window.naver.maps.Event.addListener(map, "zoomstart", () => {
+        setIsMapMoving(true);
+      });
+
       window.naver.maps.Event.addListener(map, "idle", () => {
         const { lat, lng } = getPinCoordinates(map, leftInsetRef.current);
         setCurrentCoords({ lat, lng });
@@ -476,7 +483,9 @@ export function LocationPickerOverlay({
   }, [leftInsetPx]);
 
   useEffect(() => {
-    if (focusRequestCount > 0) bottomPanelRef.current?.focus();
+    if (focusRequestCount === 0) return;
+    // 이미 정한 위치에 핀이 있으면 확인 패널이 없다. 늘 있는 지도 버튼으로 보낸다.
+    (bottomPanelRef.current ?? myLocationButtonRef.current)?.focus();
   }, [focusRequestCount]);
 
   const handleMyLocation = () => {
@@ -510,6 +519,8 @@ export function LocationPickerOverlay({
 
   const handleConfirm = () => {
     onSelect(currentAddress, currentCoords);
+    // 확인 패널이 사라지며 포커스가 문서 본문으로 떨어지지 않게 지도에 남긴다.
+    if (isEmbedded) myLocationButtonRef.current?.focus();
   };
 
   const handleCloseOverlay = () => {
@@ -571,6 +582,7 @@ export function LocationPickerOverlay({
         </div>
 
         <button
+          ref={myLocationButtonRef}
           type="button"
           className={myLocationButton}
           onClick={handleMyLocation}
