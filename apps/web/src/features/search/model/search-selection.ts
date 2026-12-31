@@ -24,9 +24,9 @@ export const createKeywordSearchSelection = createUnifiedSearchSelection;
  * 자동완성·최근 검색어에서 보관함이나 장소를 골랐을 때의 검색어. 입력하던 글자가
  * 아니라 고른 항목의 이름이다.
  *
- * "강남" 을 치다 "강남역 4번 출구 보관함" 을 고르면 검색창도 그 이름을 보인다. 이름에는
- * 검색어가 받지 않는 글자가 섞여 있어 검색어로 쓸 수 있는 모양으로 바꾼다
- * (`toSearchQueryFromName`). 바꿀 수 없으면 입력하던 글자를 쓴다.
+ * "강남" 을 치다 "강남역 4번 출구 보관함" 을 고르면 검색창도 그 이름을 보인다. 이름이
+ * 길거나 검색어가 받지 않는 글자가 있으면 검색어로 쓸 수 있는 앞부분만 쓴다
+ * (`toSearchQueryFromName`). 쓸 앞부분이 없으면 입력하던 글자를 쓴다.
  */
 export const resolveSelectedItemSearchQuery = (
   title: string,

@@ -1,8 +1,18 @@
 export const SEARCH_QUERY_MAX_LENGTH = 30;
 
-/** 한글 완성형, 영문, 숫자, CJK, 히라가나·가타카나, 공백, 장소명용 특수문자 */
-const ALLOWED_SEARCH_QUERY_CHAR =
-  /[0-9A-Za-z\uAC00-\uD7A3\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF &'‘’().-]/;
+/** 한글 완성형, 영문, 숫자, CJK(호환 한자 포함), 히라가나·가타카나, 공백 */
+const SEARCH_QUERY_TEXT_CHAR =
+  /[0-9A-Za-z\uAC00-\uD7A3\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u309F\u30A0-\u30FF ]/;
+
+/**
+ * 보관함·장소 이름에 실제로 쓰이는 기호. 네 언어의 이름에서 모았다.
+ *
+ * 검색 API 는 이름의 일부와 글자 그대로 맞춰 본다. 이름에 있는 기호를 여기서 막으면
+ * 그 이름으로는 아무것도 찾지 못한다.
+ */
+const SEARCH_QUERY_NAME_SYMBOL = /[&'‘’().,/#~→·‧–—、。，（）～-]/;
+
+const SEARCH_QUERY_LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
 /** IME·초성검색용 한글 자모 */
 const HANGUL_JAMO_CHAR =
@@ -18,7 +28,9 @@ const isHangulJamoOnlyDraft = (draft: string): boolean => {
 };
 
 const isAllowedSearchQueryChar = (char: string): boolean =>
-  ALLOWED_SEARCH_QUERY_CHAR.test(char) || HANGUL_JAMO_CHAR.test(char);
+  SEARCH_QUERY_TEXT_CHAR.test(char) ||
+  SEARCH_QUERY_NAME_SYMBOL.test(char) ||
+  HANGUL_JAMO_CHAR.test(char);
 
 const capSearchQueryLength = (raw: string): string =>
   raw.slice(0, SEARCH_QUERY_MAX_LENGTH);
@@ -46,6 +58,11 @@ export const isSearchQueryDraftWellFormed = (draft: string): boolean => {
 
   // 완성형 없이 자모만 — 초성검색(ㄱㄴ) 및 IME 중간 단계(ㄱㅏ) 차단
   if (isHangulJamoOnlyDraft(draft)) {
+    return false;
+  }
+
+  // 기호만으로는 찾을 이름이 없다
+  if (!SEARCH_QUERY_LETTER_OR_NUMBER.test(draft)) {
     return false;
   }
 
@@ -122,17 +139,20 @@ export const resolveSearchQuerySubmitAttempt = (
 /**
  * 보관함·장소 이름을 검색어로 쓸 수 있는 모양으로 바꾼다.
  *
- * 이름에는 검색어가 받지 않는 글자(`,` `/` `#` 등)가 섞여 있다. 그런 글자는 공백으로
- * 바꾸고, 공백을 하나로 줄이고, 길이를 자른다. 그래도 검색어가 되지 못하면 null 이다.
+ * 검색 API 는 이름의 일부와 글자 그대로 맞춰 보므로, 결과가 언제나 이름의 앞부분이어야
+ * 그 이름이 검색된다. 받지 않는 글자(제로폭 공백 등)를 만나면 빼거나 바꾸지 않고 그
+ * 앞까지만 쓴다. 연속 공백은 API 가 하나로 보므로 줄여도 된다.
  *
- * "강남역 1, 12번 출구" → "강남역 1 12번 출구"
+ * 앞부분이 검색어가 되지 못하면 null 이다.
  */
 export const toSearchQueryFromName = (name: string): string | null => {
-  const replaced = [...name]
-    .map((char) => (isAllowedSearchQueryChar(char) ? char : " "))
-    .join("")
-    .replace(/\s+/g, " ")
-    .trim();
+  const chars = [...name.replace(/\s+/g, " ").trim()];
+  const rejectedIndex = chars.findIndex(
+    (char) => !isAllowedSearchQueryChar(char),
+  );
+  const prefix = (
+    rejectedIndex === -1 ? chars : chars.slice(0, rejectedIndex)
+  ).join("");
 
-  return getValidatedSearchQuery(capSearchQueryLength(replaced).trim());
+  return getValidatedSearchQuery(prefix);
 };

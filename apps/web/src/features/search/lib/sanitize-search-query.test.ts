@@ -61,7 +61,22 @@ describe("sanitize-search-query", () => {
     expect(isSearchQueryDraftWellFormed("‘강남역’")).toBe(true);
     expect(isSearchQueryDraftWellFormed("A-B.C & D")).toBe(true);
     expect(isSearchQueryDraftWellFormed('강남 "역"')).toBe(false);
-    expect(isSearchQueryDraftWellFormed("강남/역")).toBe(false);
+    expect(isSearchQueryDraftWellFormed("강남역 1, 12번 출구")).toBe(true);
+    expect(isSearchQueryDraftWellFormed("B1층 E/S #3,4")).toBe(true);
+    expect(isSearchQueryDraftWellFormed("환승(2→7)통로")).toBe(true);
+    expect(isSearchQueryDraftWellFormed("鍾路3街駅1、2番出口（周辺）")).toBe(
+      true,
+    );
+    expect(isSearchQueryDraftWellFormed("T-Locker — Line 1 (26–34)")).toBe(
+      true,
+    );
+  });
+
+  it("기호만 있는 검색어는 받지 않는다", () => {
+    expect(getSearchQueryIssue("#")).toBe("invalid-format");
+    expect(getSearchQueryIssue(", /")).toBe("invalid-format");
+    expect(getSearchQueryIssue("-")).toBe("invalid-format");
+    expect(getSearchQueryIssue("#3")).toBeNull();
   });
 
   it("1글자 완성형 검색어와 초성검색·형식 오류를 구분한다", () => {
@@ -143,11 +158,35 @@ describe("toSearchQueryFromName", () => {
     );
   });
 
-  it("받지 않는 글자는 공백으로 바꾸고 공백을 하나로 줄인다", () => {
-    expect(toSearchQueryFromName("강남역 1, 12번 출구")).toBe(
-      "강남역 1 12번 출구",
+  it("이름에 든 기호를 그대로 둔다", () => {
+    for (const name of [
+      "홍대입구역 3, 4번 출구 B2층",
+      "강남역 4번 출구 B1층 E/S #3,4 하단",
+    ]) {
+      expect(toSearchQueryFromName(name)).toBe(name);
+    }
+  });
+
+  it("연속 공백은 하나로 줄인다", () => {
+    expect(toSearchQueryFromName("Daebang  Exit 7")).toBe("Daebang Exit 7");
+    expect(toSearchQueryFromName("サンボン\u00a0\u00a0 1,2番出口")).toBe(
+      "サンボン 1,2番出口",
     );
-    expect(toSearchQueryFromName("B1층 / ES-34 #2")).toBe("B1층 ES-34 2");
+  });
+
+  it("받지 않는 글자를 만나면 그 앞까지만 쓴다", () => {
+    expect(toSearchQueryFromName("Chungmuro \u200bStation Exit 1")).toBe(
+      "Chungmuro",
+    );
+    expect(toSearchQueryFromName("★강남역")).toBeNull();
+  });
+
+  it("기호가 든 이름이 길이를 넘어도 이름의 앞부분이다", () => {
+    const name = "종로3가역 10, 11, 12, 13번 출구 표 내는 곳 주변";
+    const query = toSearchQueryFromName(name);
+
+    expect(query).toBe("종로3가역 10, 11, 12, 13번 출구 표 내는");
+    expect(name.startsWith(query ?? "없음")).toBe(true);
   });
 
   it("길이를 넘으면 자르고 끝의 공백을 지운다", () => {
