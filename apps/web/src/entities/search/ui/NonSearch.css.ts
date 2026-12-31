@@ -68,5 +68,5 @@ export const queryText = style({
 });
 
 export const description = style({
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
 });

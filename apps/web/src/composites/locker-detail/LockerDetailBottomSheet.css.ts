@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   compactDeviceSelector,
   layoutScale,
@@ -221,8 +222,13 @@ export const timerInUseBadge = style({
   height: "18px",
   padding: `0 ${vars.spacing[8]}`,
   borderRadius: vars.radius[4],
-  backgroundColor: vars.color.palette.red[100],
+  backgroundColor: vars.color.danger.disabled,
   color: vars.color.palette.red[400],
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.palette.red[200],
+    },
+  },
   fontSize: "10px",
   fontWeight: vars.typography.fontWeight.SemiBold,
   lineHeight: 1,
@@ -351,6 +357,10 @@ export const summaryIconButton = style({
   cursor: "pointer",
   outline: "none",
   selectors: {
+    // 다크에서는 그림자만으로 시트와 구분되지 않아 원의 바탕을 한 단계 밝힌다.
+    [`${darkColorSchemeSelector} &`]: {
+      backgroundColor: vars.color.bg.control,
+    },
     "&:focus-visible": {
       boxShadow: `0 0 0 2px ${vars.color.focus}`,
     },
@@ -554,6 +564,9 @@ export const actionDivider = style({
       transform: "scaleY(0.5)",
       transformOrigin: "top",
     },
+    [`${darkColorSchemeSelector} &::before`]: {
+      backgroundColor: vars.color.border.strong,
+    },
   },
 });
 
@@ -596,6 +609,16 @@ export const timerActionButton = style({
       backgroundColor: vars.color.palette.green[200],
       color: vars.color.palette.green[700],
     },
+    [`${darkColorSchemeSelector} &`]: {
+      borderColor: vars.color.brand.primary,
+      color: vars.color.text.brand,
+    },
+    [`${darkColorSchemeSelector} &[data-hovered], ${darkColorSchemeSelector} &[data-pressed]`]:
+      {
+        borderColor: vars.color.brand.primary,
+        backgroundColor: vars.color.bg.brand.disable,
+        color: vars.color.text.brand,
+      },
   },
 });
 
@@ -710,6 +733,9 @@ export const panelActionChip = style({
       borderColor: vars.color.border.focus,
       backgroundColor: vars.color.bg.brand.disable,
       color: vars.color.bg.brand.active,
+    },
+    [`${darkColorSchemeSelector} &[aria-expanded='true']`]: {
+      color: vars.color.text.brand,
     },
   },
 });

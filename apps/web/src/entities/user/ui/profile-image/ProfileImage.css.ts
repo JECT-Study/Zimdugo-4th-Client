@@ -17,7 +17,7 @@ export const profileImagePlaceholderTone = styleVariants({
     backgroundColor: vars.color.bg.default,
   },
   guest: {
-    backgroundColor: vars.color.palette.gray[300],
+    backgroundColor: vars.color.bg.subtle,
   },
 });
 

@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { appShellMaxWidth } from "@repo/ui/tokens/layout/layout.css";
 import { vars } from "@repo/ui/vars";
 import { keyframes, style } from "@vanilla-extract/css";
@@ -47,6 +48,11 @@ export const spinner = style({
   border: `3px solid ${vars.color.border.default}`,
   borderTopColor: vars.color.text.content,
   backgroundColor: "rgba(255, 255, 255, 0.78)",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      backgroundColor: "rgba(28, 29, 33, 0.78)",
+    },
+  },
   animation: `${spin} 800ms linear infinite`,
   "@media": {
     "(prefers-reduced-motion: reduce)": { animation: "none" },

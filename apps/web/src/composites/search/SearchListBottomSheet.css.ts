@@ -81,7 +81,7 @@ export const filterChip = style({
 });
 
 globalStyle(`${filterChip} svg path`, {
-  fill: vars.color.palette.gray[600],
+  fill: vars.color.icon.default,
 });
 
 globalStyle(`${filterChip}[data-active='true'] svg path`, {

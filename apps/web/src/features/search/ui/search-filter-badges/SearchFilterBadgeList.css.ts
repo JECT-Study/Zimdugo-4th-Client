@@ -46,7 +46,7 @@ globalStyle(
   {
     backgroundColor: vars.color.bg.brand.active,
     borderColor: "transparent",
-    color: vars.color.palette.gray[100],
+    color: vars.color.text.white,
   },
 );
 

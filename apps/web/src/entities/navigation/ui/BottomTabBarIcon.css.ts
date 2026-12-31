@@ -60,5 +60,5 @@ export const active = style({
 });
 
 export const inactive = style({
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
 });

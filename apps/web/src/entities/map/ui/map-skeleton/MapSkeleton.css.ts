@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { vars } from "@repo/ui/vars";
 import { keyframes, style } from "@vanilla-extract/css";
 
@@ -36,6 +37,10 @@ export const mapArea = style({
       background:
         "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent)",
       animation: `${shimmer} 1.6s ease-in-out infinite`,
+    },
+    [`${darkColorSchemeSelector} &::after`]: {
+      background:
+        "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent)",
     },
   },
   "@media": {

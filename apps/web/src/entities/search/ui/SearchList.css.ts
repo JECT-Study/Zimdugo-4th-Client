@@ -328,7 +328,7 @@ export const recentRight = style({
 });
 
 export const recentDate = style({
-  color: vars.color.palette.gray[500],
+  color: vars.color.text.disable,
   fontSize: vars.typography.fontSize[12],
 });
 
@@ -341,7 +341,7 @@ export const removeBtn = style({
   padding: 0,
   border: "none",
   background: "transparent",
-  color: vars.color.palette.gray[500],
+  color: vars.color.text.disable,
   cursor: "pointer",
 });
 
