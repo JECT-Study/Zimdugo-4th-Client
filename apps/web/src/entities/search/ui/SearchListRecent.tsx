@@ -80,7 +80,11 @@ export function SearchListRecent({
 
   return (
     <div className={[recentRow, className].filter(Boolean).join(" ")}>
-      <Button className={recentLeft} onPress={handlePress}>
+      <Button
+        className={recentLeft}
+        onPress={handlePress}
+        data-search-option=""
+      >
         <span className={recentIconSlot}>
           <RecentHistoryIcon kind={historyKind} />
         </span>

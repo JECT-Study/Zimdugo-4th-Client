@@ -145,6 +145,7 @@ import {
   mergeDisplayLockerDetailWithPreviousDistance,
   mergeStoredLockerDetailWithPreviousDistance,
 } from "#/features/search/model/locker-detail-display";
+import { resolveMapEscapeAction } from "#/features/search/model/map-escape-action";
 import { resolveMapMarkerLayer } from "#/features/search/model/map-marker-layer-policy";
 import {
   resolveMapScreen,
@@ -206,6 +207,7 @@ import type {
   LockerPinItemResponse,
 } from "#/shared/api/lockers";
 import { useDocumentTitle } from "#/shared/hooks/useDocumentTitle";
+import { useEscapeKey } from "#/shared/hooks/useEscapeKey";
 import { useIsDesktopLayout } from "#/shared/hooks/useIsDesktopLayout";
 import { useIsHydrating } from "#/shared/hooks/useIsHydrating";
 import { useIsomorphicLayoutEffect } from "#/shared/hooks/useIsomorphicLayoutEffect";
@@ -3235,15 +3237,6 @@ export function IndexPage() {
     mapScreenNavigation.closeSheetEntry("searchOverlay");
   }, [desktopPinCard, mapScreenNavigation.closeSheetEntry]);
 
-  useEffect(() => {
-    if (!desktopPinCard) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDesktopPinCard(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [desktopPinCard]);
   displayedLockerDetailRef.current = displayedLockerDetail;
 
   // 기다리던 길찾기 팝업을 상세가 뜨면 연다(위 시트 이펙트 참고).
@@ -3302,6 +3295,23 @@ export function IndexPage() {
    */
   const isDesktopDetailBesideList =
     isDesktopLayout && visibleSheetKind === "detail" && isListUnderDetail;
+
+  // 닫기 버튼과 같은 길로 닫아, 히스토리 칸이 버튼으로 닫을 때와 똑같이 정리된다.
+  const handleEscape = () => {
+    const action = resolveMapEscapeAction({
+      isSearchOpen,
+      isPinCardOpen: desktopPinCard !== null,
+      isFilterOpen: sheetMode === "filter",
+      isDetailOpen: visibleSheetKind === "detail",
+    });
+
+    if (action === "closeSearch") handleCloseSearch();
+    if (action === "closePinCard") setDesktopPinCard(null);
+    if (action === "closeFilter") closeSearchFilter();
+    if (action === "closeDetail") handleBackFromDetail();
+  };
+  // 지도 오류 안내가 뜬 동안에는 아래 화면이 가려져 있어, 보이지 않는 것을 닫지 않는다.
+  useEscapeKey(handleEscape, isDesktopLayout && !hasMapError);
   // 스켈레톤은 하이드레이션 전에도 그려지므로 라이브 오프셋을 쓸 수 없다.
   // 시트가 아직 없는 단계라 정적 계산이 맞고, 실제 컨트롤로 넘어갈 때는 이미
   // 시트가 자리를 잡아 두 값이 같은 위치를 가리킨다.
@@ -3833,6 +3843,7 @@ export function IndexPage() {
           onRetry={() => void refetchSearchList()}
           onOpenFilter={handleOpenSearchFilter}
           onResetFilter={handleResetSearchFilter}
+          selectedLockerId={isDesktopDetailBesideList ? activeLockerId : null}
           onLockerPress={handleOpenLockerDetail}
           onPlacePress={handleOpenPlaceResult}
           onFavoriteChange={favoriteSession.handleSearchFavoriteChange}

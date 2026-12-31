@@ -10,16 +10,51 @@ const interactiveRow = {
   textAlign: "left",
   cursor: "pointer",
   outline: "none",
-  borderRadius: "6px",
   selectors: {
+    // 고대비 모드는 배경색을 지운다. 그때만 보이는 투명 테두리로 포커스를 남긴다.
     "&[data-focus-visible]": {
-      boxShadow: `0 0 0 2px ${vars.color.focus}`,
+      outline: "2px solid transparent",
     },
   },
 } as const;
 
+/**
+ * 결과 줄의 hover·포커스·선택 배경. 셋이 색만 다르고 모양은 같다.
+ *
+ * 배경은 줄이 아니라 패널 폭 전체에 깔린다. 줄 자체를 넓히면 안의 내용이 밀리므로 뒤에
+ * 한 겹을 따로 둔다. 바깥으로 나가는 20px 는 목록 스크롤 영역의 양옆 여백과 같은 값이다.
+ *
+ * 뒤에 적은 것이 이긴다. 상세가 열린 줄은 포커스가 있어도 선택 색만 보인다.
+ * 줄 안의 즐겨찾기 버튼에는 반응하지 않도록 항목 버튼만 본다.
+ */
+const highlightableRow = style({
+  position: "relative",
+  selectors: {
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: `calc(${vars.spacing[20]} * -1)`,
+      right: `calc(${vars.spacing[20]} * -1)`,
+      zIndex: -1,
+    },
+    "&:has(> [data-search-option][data-hovered])::before": {
+      backgroundColor: vars.color.bg.surface,
+    },
+    "&:has(> [data-search-option][data-focus-visible])::before": {
+      backgroundColor: vars.color.bg.subtle,
+    },
+    "&:has(> [data-search-option][aria-current])::before": {
+      backgroundColor: vars.color.bg.brand.disable,
+    },
+  },
+});
+
 export const accordionGroup = style({
   width: "100%",
+  // 줄 배경(zIndex -1)을 가두되, 장소를 잇는 세로줄보다는 아래에 깔리게 한다.
+  isolation: "isolate",
 });
 
 export const accordionChildren = style({
@@ -30,14 +65,17 @@ export const accordionChildren = style({
   borderLeft: `1px solid ${vars.color.palette.gray[300]}`,
 });
 
-export const placeRow = style({
-  display: "flex",
-  alignItems: "center",
-  width: "100%",
-  minHeight: "55px",
-  padding: `${vars.spacing[8]} 0`,
-  boxSizing: "border-box",
-});
+export const placeRow = style([
+  highlightableRow,
+  {
+    display: "flex",
+    alignItems: "center",
+    width: "100%",
+    minHeight: "55px",
+    padding: `${vars.spacing[8]} 0`,
+    boxSizing: "border-box",
+  },
+]);
 
 export const placeMain = style({
   ...interactiveRow,
@@ -47,20 +85,28 @@ export const placeMain = style({
   gap: vars.spacing[12],
 });
 
-export const lockerRow = style({
-  display: "flex",
-  alignItems: "flex-start",
-  justifyContent: "space-between",
-  width: "100%",
-  minHeight: "73px",
-  padding: `${vars.spacing[8]} 0`,
-  boxSizing: "border-box",
-  gap: vars.spacing[12],
-});
+export const lockerRow = style([
+  highlightableRow,
+  {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    width: "100%",
+    minHeight: "73px",
+    padding: `${vars.spacing[8]} 0`,
+    boxSizing: "border-box",
+    gap: vars.spacing[12],
+  },
+]);
 
 export const nestedLockerRow = style({
-  position: "relative",
   paddingLeft: `calc(${vars.spacing[20]} + ${vars.spacing[8]})`,
+  selectors: {
+    // 들여쓰기(20px)와 세로줄(1px)만큼 더 나가야 패널 왼쪽 끝에 닿는다.
+    "&::before": {
+      left: `calc(${vars.spacing[20]} * -2 - 1px)`,
+    },
+  },
 });
 
 export const nestedLockerBullet = style({
@@ -200,6 +246,9 @@ export const favoriteBtn = style({
   cursor: "pointer",
   outline: "none",
   selectors: {
+    "&[data-hovered]": {
+      backgroundColor: vars.color.bg.surface,
+    },
     "&[data-focus-visible]": {
       boxShadow: `0 0 0 2px ${vars.color.focus}`,
     },
@@ -215,6 +264,15 @@ export const recentRow = style({
   padding: `4px ${vars.spacing[20]}`,
   boxSizing: "border-box",
   outline: "none",
+  selectors: {
+    // 줄 안의 삭제 버튼이 아니라 검색어 자체에 올렸을 때만 줄을 칠한다.
+    "&:has(> [data-search-option][data-hovered])": {
+      backgroundColor: vars.color.bg.surface,
+    },
+    "&:has(> [data-search-option][data-focus-visible])": {
+      backgroundColor: vars.color.bg.subtle,
+    },
+  },
 });
 
 export const recentLeft = style({
@@ -232,7 +290,7 @@ export const recentLeft = style({
   outline: "none",
   selectors: {
     "&[data-focus-visible]": {
-      boxShadow: `0 0 0 2px ${vars.color.focus}`,
+      outline: "2px solid transparent",
     },
   },
 });

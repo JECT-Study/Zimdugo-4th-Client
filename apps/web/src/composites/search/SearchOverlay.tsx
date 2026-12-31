@@ -2,7 +2,7 @@ import { m } from "@repo/i18n";
 import { IconChevronLeft13 } from "@repo/ui/assets/icons";
 import { LabelTitle } from "@repo/ui/components/label-title";
 import { SearchField } from "@repo/ui/components/search-field";
-import { useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import {
   getSearchAutocompleteItemKey,
   SearchAutocompleteItem,
@@ -10,6 +10,7 @@ import {
   SearchListRecent,
 } from "#/entities/search";
 import { useLockerSuggest } from "#/features/search/hooks/useSearch";
+import { moveSearchOptionFocus } from "#/features/search/lib/move-search-option-focus";
 import {
   capSearchQueryDraft,
   getSearchQueryIssue,
@@ -196,6 +197,20 @@ export function SearchOverlay({
     }
   };
 
+  const handleOptionKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    // 글자 조합 중의 방향키는 입력기의 후보를 고르는 데 쓰인다.
+    if (event.nativeEvent.isComposing) return;
+    // Shift+↓ 같은 글자 선택은 입력창에 맡긴다.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+
+    if (moveSearchOptionFocus(event.currentTarget, event.key)) {
+      event.preventDefault();
+    }
+  };
+
   useEffect(() => {
     setQuery(trimSearchQueryDraft(initialQuery));
   }, [initialQuery]);
@@ -203,7 +218,12 @@ export function SearchOverlay({
   const hasQuery = query.length > 0;
 
   return (
-    <div className={overlay} data-search-overlay="">
+    // biome-ignore lint/a11y/noStaticElementInteractions: 안쪽 입력창·항목에서 올라온 방향키만 듣는다. 이 상자는 포커스를 받지 않는다.
+    <div
+      className={overlay}
+      data-search-overlay=""
+      onKeyDown={handleOptionKeyDown}
+    >
       <header className={header}>
         <button
           type="button"

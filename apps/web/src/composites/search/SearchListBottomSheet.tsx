@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useSearchResultArrowKeys } from "#/features/search/lib/useSearchResultArrowKeys";
 import { useIsDesktopLayout } from "#/shared/hooks/useIsDesktopLayout";
 import { useSafeAreaInsetTop } from "#/shared/hooks/useSafeAreaInsetTop";
 import { useViewportHeight } from "#/shared/hooks/useViewportHeight";
@@ -50,6 +51,8 @@ export interface SearchListBottomSheetProps {
   appliedFilters?: SearchFilterAppliedState;
   onAppliedFiltersChange?: (filters: SearchFilterAppliedState) => void;
   placeName?: string | null;
+  /** 옆에 상세가 열려 있는 보관함. 목록에서 그 줄을 칠한다. */
+  selectedLockerId?: number | null;
   onLockerPress?: (item: SearchLockerResultItem) => void;
   onPlacePress?: (item: SearchPlaceResultItem) => void;
   onFavoriteChange?: (item: SearchLockerResultItem, next: boolean) => void;
@@ -331,6 +334,7 @@ export function SearchListBottomSheet({
   appliedFilters,
   onAppliedFiltersChange,
   placeName = null,
+  selectedLockerId,
   onLockerPress,
   onPlacePress,
   onFavoriteChange,
@@ -353,6 +357,8 @@ export function SearchListBottomSheet({
   const windowHeight = useViewportHeight();
   const safeAreaInsetTop = useSafeAreaInsetTop();
   const isDesktopLayout = useIsDesktopLayout();
+  const desktopPanelRef = useRef<HTMLElement | null>(null);
+  useSearchResultArrowKeys(desktopPanelRef, isDesktopLayout);
   const [fullContentHeight, setFullContentHeight] = useState<number | null>(
     null,
   );
@@ -554,6 +560,7 @@ export function SearchListBottomSheet({
       onRetry={onRetry}
       onOpenFilter={onOpenFilter}
       onResetFilter={onResetFilter}
+      selectedLockerId={selectedLockerId}
       onLockerPress={onLockerPress}
       onPlacePress={onPlacePress}
       onFavoriteChange={onFavoriteChange}
@@ -572,7 +579,11 @@ export function SearchListBottomSheet({
    */
   if (isDesktopLayout) {
     return (
-      <section className={desktopSearchPanel} data-desktop-list-panel="">
+      <section
+        ref={desktopPanelRef}
+        className={desktopSearchPanel}
+        data-desktop-list-panel=""
+      >
         {listScreen}
       </section>
     );

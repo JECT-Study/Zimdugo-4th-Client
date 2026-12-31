@@ -68,6 +68,8 @@ export interface SearchListScreenProps {
   onRetry?: () => void;
   onOpenFilter?: () => void;
   onResetFilter?: () => void;
+  /** 옆에 상세가 열려 있는 보관함. 그 줄을 칠한다. */
+  selectedLockerId?: number | null;
   onLockerPress?: (item: SearchLockerResultItem) => void;
   onPlacePress?: (item: SearchPlaceResultItem) => void;
   onFavoriteChange?: (item: SearchLockerResultItem, next: boolean) => void;
@@ -100,6 +102,7 @@ export function SearchListScreen({
   appliedFilters,
   onAppliedFiltersChange,
   placeName = null,
+  selectedLockerId,
   onLockerPress,
   onPlacePress,
   onFavoriteChange,
@@ -280,6 +283,7 @@ export function SearchListScreen({
             <div ref={listMeasureRef} className={listStack}>
               <SearchListResults
                 items={visibleItems}
+                selectedLockerId={selectedLockerId}
                 onLockerPress={onLockerPress}
                 onPlacePress={onPlacePress}
                 onFavoriteChange={onFavoriteChange}

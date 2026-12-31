@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
  * 데스크톱 레이아웃(1200px~)이 기능 플래그 뒤에서만 켜지는지, 켜졌을 때 왼쪽 카드와
@@ -739,6 +739,201 @@ test.describe("데스크톱 레이아웃 플래그", () => {
           exact: true,
         }),
       ).toHaveAttribute("aria-pressed", "false");
+    });
+  });
+
+  test.describe("키보드와 마우스", () => {
+    // 권한이 없으면 위치 안내 팝업이 화면을 덮어 Esc 를 그 팝업이 받는다.
+    test.use({
+      permissions: ["geolocation"],
+      geolocation: { latitude: 37.4979, longitude: 127.0276 },
+    });
+
+    const openResults = async (page: Page) => {
+      await page.goto(`/search?q=${encodeURIComponent(KEYWORD)}&desktop=1`);
+      await waitForMapReady(page);
+      await expect(desktopListPanel(page)).toBeVisible();
+    };
+    const resultRow = (page: Page) =>
+      desktopListPanel(page).getByRole("button", {
+        name: /^결과 목록 강남역 보관함/,
+      });
+
+    test("Esc 는 목록 옆 상세만 닫고, 한 번 더 눌러도 검색 결과는 남긴다", async ({
+      page,
+    }) => {
+      await openResults(page);
+      await resultRow(page).click();
+      await expect(desktopDetailPanel(page)).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(desktopDetailPanel(page)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/search\?/);
+
+      await page.keyboard.press("Escape");
+      await expect(desktopListPanel(page)).toBeVisible();
+      await expect(page).toHaveURL(/\/search\?/);
+    });
+
+    test("상세 위에 길찾기 창이 떠 있으면 Esc 한 번에 창만 닫는다", async ({
+      page,
+    }) => {
+      await openResults(page);
+      await resultRow(page).click();
+      await desktopDetailPanel(page)
+        .getByRole("button", { name: "길찾기" })
+        .click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(desktopDetailPanel(page)).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(desktopDetailPanel(page)).toHaveCount(0);
+    });
+
+    test("Esc 로 필터와 검색 패널을 닫으면 결과로 돌아가고 앞으로가기로만 다시 열린다", async ({
+      page,
+    }) => {
+      await openResults(page);
+
+      await searchFilterChip(page).click();
+      await expect(desktopFilterPanel(page)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(desktopFilterPanel(page)).toHaveCount(0);
+      await expect(desktopListPanel(page)).toBeVisible();
+
+      await homeSearchTrigger(page).click();
+      await expect(overlayInput(page)).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(searchOverlay(page)).toHaveCount(0);
+      await expect(desktopListPanel(page)).toBeVisible();
+
+      // 닫을 때 히스토리 칸을 되감았다면 앞으로가기 칸으로 남는다.
+      await page.goForward();
+      await expect(searchOverlay(page)).toBeVisible();
+    });
+
+    test("자동완성은 방향키로 오가고 Enter 로 고른다", async ({ page }) => {
+      await openResults(page);
+      await homeSearchTrigger(page).click();
+      await overlayInput(page).fill("강남");
+      const option = searchOverlay(page).getByRole("button", {
+        name: /^자동완성 강남역 보관함/,
+      });
+      await expect(option).toBeVisible();
+
+      // 수정키를 함께 누르면 글자 선택이라 포커스를 옮기지 않는다.
+      await page.keyboard.press("Shift+ArrowDown");
+      await expect(overlayInput(page)).toBeFocused();
+
+      await page.keyboard.press("ArrowDown");
+      await expect(option).toBeFocused();
+      await page.keyboard.press("ArrowUp");
+      await expect(overlayInput(page)).toBeFocused();
+
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(searchOverlay(page)).toHaveCount(0);
+      await expect(page).toHaveURL(new RegExp(`/lockers/${LOCKER_ID}`));
+      await expect(desktopDetailPanel(page)).toBeVisible();
+    });
+
+    test("결과 줄에 마우스를 올리면 배경이 칠해지고 벗어나면 돌아온다", async ({
+      page,
+    }) => {
+      await openResults(page);
+      const backgroundOf = () =>
+        resultRow(page).evaluate(
+          (element) =>
+            getComputedStyle(element.parentElement as HTMLElement, "::before")
+              .backgroundColor,
+        );
+      const idle = await backgroundOf();
+
+      await resultRow(page).hover();
+      await expect.poll(backgroundOf).not.toBe(idle);
+
+      await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2);
+      await expect.poll(backgroundOf).toBe(idle);
+    });
+
+    test("결과 목록은 방향키로 오가고, 상세를 연 줄만 패널 폭 전체에 칠한다", async ({
+      page,
+    }) => {
+      const SECOND_LOCKER_ID = LOCKER_ID + 1;
+      await page.route("**/api/v1/lockers/search**", (route) =>
+        route.fulfill({
+          json: {
+            code: "S200",
+            message: "ok",
+            data: {
+              count: 2,
+              bounds: boundsRaw,
+              items: [
+                searchItemRaw,
+                {
+                  ...searchItemRaw,
+                  lockerId: SECOND_LOCKER_ID,
+                  lockerName: "둘째 결과 보관함",
+                },
+              ],
+            },
+          },
+        }),
+      );
+      await openResults(page);
+      const secondRow = desktopListPanel(page).getByRole("button", {
+        name: /^둘째 결과 보관함/,
+      });
+      await expect(secondRow).toBeVisible();
+
+      // 포커스가 목록 밖에 있어도 첫 ↓ 로 들어가고, 첫 줄에서 ↑ 는 검색창으로 간다.
+      await page.keyboard.press("ArrowDown");
+      await expect(resultRow(page)).toBeFocused();
+      await page.keyboard.press("ArrowUp");
+      await expect(homeSearchTrigger(page)).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expect(secondRow).toBeFocused();
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Enter");
+
+      await expect(desktopDetailPanel(page)).toBeVisible();
+      await expect(resultRow(page)).toHaveAttribute("aria-current", "true");
+      await expect(secondRow).not.toHaveAttribute("aria-current");
+
+      // 배경은 ::before 가 그린다. 목록 패널의 왼쪽 끝부터 오른쪽 끝까지 닿아야 한다.
+      const highlight = await resultRow(page).evaluate((element) => {
+        const row = element.parentElement as HTMLElement;
+        const before = getComputedStyle(row, "::before");
+        return {
+          color: before.backgroundColor,
+          left: row.getBoundingClientRect().left + Number.parseFloat(before.left),
+          width: Number.parseFloat(before.width),
+        };
+      });
+      const panel = await desktopListPanel(page).boundingBox();
+      expect(highlight.color).toBe("rgb(226, 243, 231)");
+      expect(highlight.left).toBeCloseTo(panel?.x ?? -1, 0);
+      expect(highlight.width).toBeCloseTo(panel?.width ?? -1, 0);
+
+      // 상세를 둔 채 옆 줄로 옮기면 선택은 초록, 포커스는 회색으로 갈린다.
+      const rowColorOf = (row: Locator) =>
+        row.evaluate(
+          (element) =>
+            getComputedStyle(element.parentElement as HTMLElement, "::before")
+              .backgroundColor,
+        );
+      await page.keyboard.press("ArrowDown");
+      await expect(secondRow).toBeFocused();
+      expect(await rowColorOf(secondRow)).toBe("rgb(238, 238, 238)");
+      expect(await rowColorOf(resultRow(page))).toBe("rgb(226, 243, 231)");
+
+      await page.keyboard.press("Escape");
+      await expect(desktopDetailPanel(page)).toHaveCount(0);
+      await expect(resultRow(page)).not.toHaveAttribute("aria-current");
     });
   });
 });

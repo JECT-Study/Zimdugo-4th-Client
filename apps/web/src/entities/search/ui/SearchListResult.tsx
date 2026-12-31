@@ -47,6 +47,8 @@ const USE_ACCORDION_PLACE_RESULTS = false;
 
 export interface SearchListResultsProps {
   items: SearchResultItem[];
+  /** 상세가 열려 있는 보관함 */
+  selectedLockerId?: number | null;
   onLockerPress?: (item: SearchLockerResultItem) => void;
   onPlacePress?: (item: SearchPlaceResultItem) => void;
   onFavoriteChange?: (item: SearchLockerResultItem, next: boolean) => void;
@@ -58,6 +60,8 @@ export interface SearchListResultProps {
   item: SearchPlaceResultItem;
   isExpanded: boolean;
   onToggle: () => void;
+  /** 상세가 열려 있는 보관함 */
+  selectedLockerId?: number | null;
   onLockerPress?: (item: SearchLockerResultItem) => void;
   onPlacePress?: (item: SearchPlaceResultItem) => void;
   onFavoriteChange?: (item: SearchLockerResultItem, next: boolean) => void;
@@ -68,6 +72,7 @@ export interface SearchListResultProps {
 interface SearchLockerResultProps {
   item: SearchLockerResultItem;
   isNested?: boolean;
+  isSelected?: boolean;
   onPress?: (item: SearchLockerResultItem) => void;
   onFavoriteChange?: (item: SearchLockerResultItem, next: boolean) => void;
   favoriteAddLabel?: string;
@@ -76,6 +81,7 @@ interface SearchLockerResultProps {
 
 export function SearchListResults({
   items,
+  selectedLockerId,
   onLockerPress,
   onPlacePress,
   onFavoriteChange,
@@ -95,6 +101,7 @@ export function SearchListResults({
             getNextExpandedPlaceId(currentId, item.placeId),
           )
         }
+        selectedLockerId={selectedLockerId}
         onLockerPress={onLockerPress}
         onPlacePress={onPlacePress}
         onFavoriteChange={onFavoriteChange}
@@ -105,6 +112,7 @@ export function SearchListResults({
       <SearchLockerResult
         key={getSearchResultKey(item)}
         item={item}
+        isSelected={item.lockerId === selectedLockerId}
         onPress={onLockerPress}
         onFavoriteChange={onFavoriteChange}
         favoriteAddLabel={favoriteAddLabel}
@@ -118,6 +126,7 @@ export function SearchListResult({
   item,
   isExpanded,
   onToggle,
+  selectedLockerId,
   onLockerPress,
   onPlacePress,
   onFavoriteChange,
@@ -139,6 +148,7 @@ export function SearchListResult({
         >
           <Button
             className={placeMain}
+            data-search-option=""
             onPress={() => onPlacePress?.(item)}
             aria-label={item.title}
           >
@@ -161,6 +171,7 @@ export function SearchListResult({
               key={getSearchResultKey(locker)}
               item={locker}
               isNested
+              isSelected={locker.lockerId === selectedLockerId}
               onPress={onLockerPress}
               onFavoriteChange={onFavoriteChange}
               favoriteAddLabel={favoriteAddLabel}
@@ -181,6 +192,7 @@ export function SearchListResult({
       >
         <Button
           className={placeMain}
+          data-search-option=""
           onPress={onToggle}
           aria-expanded={isExpanded}
           aria-controls={childrenId}
@@ -220,6 +232,7 @@ export function SearchListResult({
               key={getSearchResultKey(locker)}
               item={locker}
               isNested
+              isSelected={locker.lockerId === selectedLockerId}
               onPress={onLockerPress}
               onFavoriteChange={onFavoriteChange}
               favoriteAddLabel={favoriteAddLabel}
@@ -235,6 +248,7 @@ export function SearchListResult({
 export function SearchLockerResult({
   item,
   isNested = false,
+  isSelected = false,
   onPress,
   onFavoriteChange,
   favoriteAddLabel,
@@ -264,6 +278,8 @@ export function SearchLockerResult({
       ) : null}
       <Button
         className={lockerMain}
+        data-search-option=""
+        aria-current={isSelected ? "true" : undefined}
         onPress={() => onPress?.(item)}
         aria-label={`${item.title} ${item.distanceLabel} · ${item.address}`}
       >
