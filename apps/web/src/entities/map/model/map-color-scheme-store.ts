@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { create } from "zustand";
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  DARK_SCHEME_QUERY,
+} from "#/shared/lib/app-color-scheme";
 
 import {
   DEFAULT_MAP_COLOR_SCHEME,
   type MapColorScheme,
 } from "./naver-map-style";
-
-const STORAGE_KEY = "zimdugo:map-color-scheme";
-const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 
 export const MAP_COLOR_SCHEME_PREFERENCES = [
   "system",
@@ -26,7 +27,7 @@ const isPreference = (value: unknown): value is MapColorSchemePreference =>
 
 const readStoredPreference = (): MapColorSchemePreference | null => {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored = window.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
     return isPreference(stored) ? stored : null;
   } catch {
     // 프라이빗 모드나 저장소 차단 환경에서는 접근 자체가 막힌다.
@@ -36,7 +37,7 @@ const readStoredPreference = (): MapColorSchemePreference | null => {
 
 const savePreference = (preference: MapColorSchemePreference) => {
   try {
-    window.localStorage.setItem(STORAGE_KEY, preference);
+    window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, preference);
   } catch {
     // 저장에 실패해도 이번 세션 동안은 그대로 동작한다.
   }
@@ -135,7 +136,7 @@ const useMapColorSchemeSync = () => {
     };
     const handleStorage = (event: StorageEvent) => {
       // 저장소를 통째로 비우면 key 가 null 로 온다.
-      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (event.key !== COLOR_SCHEME_STORAGE_KEY && event.key !== null) return;
       applyStoredPreference(event.newValue);
     };
 

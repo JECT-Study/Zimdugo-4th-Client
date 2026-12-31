@@ -28,11 +28,13 @@ const fallbackContainerStyle: CSSProperties & Record<`--${string}`, string> = {
   // container 클래스와 같은 값. 이유는 AppContainer.css.ts 참고.
   height: "100%",
   minHeight: "100%",
-  backgroundColor: "#ffffff",
+  // 클래스보다 우선하는 인라인 값이라 다크 테마도 여기서 받아야 한다. 변수는 앱의
+  // 첫 페인트 CSS 가 다크일 때만 정한다.
+  backgroundColor: "var(--first-paint-surface, #ffffff)",
   position: "relative",
   overflow: "hidden",
-  borderLeft: "1px solid #e6e8eb",
-  borderRight: "1px solid #e6e8eb",
+  borderLeft: "1px solid var(--first-paint-border, #e6e8eb)",
+  borderRight: "1px solid var(--first-paint-border, #e6e8eb)",
   boxShadow: "0 8px 24px rgba(22, 24, 28, 0.08)",
 } as const;
 

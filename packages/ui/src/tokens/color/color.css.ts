@@ -1,4 +1,5 @@
-import { createGlobalTheme } from "@vanilla-extract/css";
+import { createGlobalTheme, globalStyle } from "@vanilla-extract/css";
+import { darkColorSchemeSelector } from "./color-scheme.ts";
 
 const palette = {
   gray: {
@@ -39,6 +40,28 @@ const palette = {
     600: "rgba(75, 75, 75, 0.60)",
     800: "rgba(75, 75, 75, 0.80)",
   },
+} as const;
+
+/** 다크 테마에서만 쓰는 회색 단계. 숫자가 클수록 밝다. */
+const darkGray = {
+  100: "#121316",
+  200: "#1C1D21",
+  300: "#2C2E34",
+  400: "#3A3D44",
+  500: "#5E626A",
+  600: "#9A9EA6",
+  700: "#C9CCD1",
+  800: "#F2F3F5",
+} as const;
+
+/**
+ * CSS 가 붙기 전 첫 페인트에 쓰는 다크 배경. 인라인 스타일은 토큰을 읽지 못한다.
+ * 토큰의 bg.surface·bg.default·border.default 와 같은 값이다.
+ */
+export const DARK_FIRST_PAINT_COLORS = {
+  page: darkGray[100],
+  surface: darkGray[200],
+  border: darkGray[300],
 } as const;
 
 const semantic = createGlobalTheme(":root", {
@@ -94,6 +117,73 @@ const semantic = createGlobalTheme(":root", {
       active: palette.green["700"],
     },
   },
+});
+
+/**
+ * 다크 테마 값. 이름은 색이 아니라 역할을 가리키므로 라이트와 같은 이름을 쓴다.
+ *
+ * text.white·icon.white 는 초록·빨강처럼 테마와 무관한 색 위에 얹는 흰색이라 뒤집지
+ * 않는다. palette 도 고정 색이라 바뀌지 않는다. 테마를 따라야 하는 자리에는 palette
+ * 대신 이 토큰을 쓴다.
+ */
+createGlobalTheme(darkColorSchemeSelector, semantic, {
+  default: {
+    info: palette.blue["300"],
+  },
+  brand: {
+    primary: palette.green["500"],
+    symbol: palette.red["300"],
+  },
+  danger: {
+    disabled: "#4A2526",
+    lighten: "#B85050",
+    default: palette.red["300"],
+    darken: palette.red["400"],
+  },
+  text: {
+    title: darkGray[800],
+    content: darkGray[700],
+    surface: darkGray[600],
+    brand: palette.green["500"],
+    white: palette.gray["100"],
+    error: palette.red["300"],
+    assistant: palette.blue["300"],
+    disable: darkGray[500],
+  },
+  focus: palette.green["500"],
+  icon: {
+    primary: palette.green["500"],
+    lighten: darkGray[500],
+    default: darkGray[600],
+    black: darkGray[800],
+    bg: darkGray[300],
+    white: palette.gray["100"],
+    error: palette.red["300"],
+  },
+  border: {
+    default: darkGray[300],
+    hover: darkGray[500],
+    error: palette.red["300"],
+    focus: palette.green["500"],
+    action: darkGray[700],
+  },
+  bg: {
+    default: darkGray[200],
+    surface: darkGray[100],
+    subtle: darkGray[300],
+    active: darkGray[400],
+    disable: darkGray[500],
+    brand: {
+      default: palette.green["500"],
+      disable: "#1B3A26",
+      active: palette.green["700"],
+    },
+  },
+});
+
+// 스크롤바와 네이티브 입력도 다크로 그리게 한다.
+globalStyle(darkColorSchemeSelector, {
+  colorScheme: "dark",
 });
 
 export const color = {
