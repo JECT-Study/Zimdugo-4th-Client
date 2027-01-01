@@ -3,15 +3,13 @@ import { DESKTOP_LAYOUT_FLAG_ATTRIBUTE } from "@repo/ui/tokens/layout/layout.css
 /**
  * 데스크톱 레이아웃 기능 플래그.
  *
- * 데스크톱 화면은 PR 여러 개로 나눠 main 에 들어오지만, 전 화면이 갖춰질 때까지 사용자에게는
- * 지금 화면이 그대로 보여야 한다. 그래서 html 에 플래그 속성이 붙어 있을 때만 데스크톱
+ * 전 화면이 갖춰져 기본으로 켜져 있다. html 에 플래그 속성이 붙어 있을 때 데스크톱
  * 규칙(CSS 의 desktopLayoutSelector, JS 의 useIsDesktopLayout)이 켜진다.
  *
- * 켜는 길은 두 가지다.
- * - 배포 단위: 빌드 환경 변수 `VITE_FEATURE_DESKTOP_LAYOUT=true` (예: Vercel Preview 환경)
- * - 개인 확인: 주소에 `?desktop=1` 을 붙이면 이 브라우저에 기억된다. `?desktop=0` 으로 끈다.
+ * 문제가 생겼을 때 모바일 배치와 견주어 볼 수 있게 끄는 길만 남겨 둔다. 주소에
+ * `?desktop=0` 을 붙이면 이 브라우저에 기억되고, `?desktop=1` 로 다시 켠다.
  *
- * 전 화면 공개 후 안정되면 이 파일과 플래그 셀렉터를 걷어 낸다.
+ * 공개 후 안정되면 이 파일과 플래그 셀렉터를 걷어 낸다.
  */
 const DESKTOP_LAYOUT_STORAGE_KEY = "zimdugo:desktop-layout";
 const DESKTOP_LAYOUT_QUERY_PARAM = "desktop";
@@ -25,9 +23,6 @@ const DESKTOP_LAYOUT_QUERY_PARAM = "desktop";
  */
 const DESKTOP_LAYOUT_DECISION_KEY = "__zimdugoDesktopLayout";
 
-const isDesktopLayoutEnabledByEnv =
-  import.meta.env.VITE_FEATURE_DESKTOP_LAYOUT === "true";
-
 /**
  * 첫 페인트 전에 html 에 플래그 속성을 붙이는 인라인 스크립트.
  *
@@ -38,7 +33,7 @@ const isDesktopLayoutEnabledByEnv =
 export const DESKTOP_LAYOUT_FLAG_SCRIPT = `
 (function () {
   try {
-    var enabled = ${JSON.stringify(isDesktopLayoutEnabledByEnv)};
+    var enabled = true;
     var key = ${JSON.stringify(DESKTOP_LAYOUT_STORAGE_KEY)};
     var param = new URLSearchParams(window.location.search).get(${JSON.stringify(
       DESKTOP_LAYOUT_QUERY_PARAM,
