@@ -48,10 +48,9 @@ export const desktopMediaQuery =
 /**
  * 데스크톱 레이아웃 기능 플래그.
  *
- * 데스크톱 화면을 PR 단위로 나눠 main 에 머지하되, 전 화면이 갖춰지기 전에는 사용자에게
- * 보이지 않게 한다. html 에 이 속성이 "true" 로 붙어 있을 때만 데스크톱 규칙이 켜진다.
+ * html 에 이 속성이 "true" 로 붙어 있을 때만 데스크톱 규칙이 켜진다. 기본으로 켜져 있고,
  * 속성은 앱이 첫 페인트 전에 붙인다(apps/web 의 desktop-layout-flag 참고).
- * 전 화면 공개 후 안정되면 이 플래그와 desktopLayoutSelector 를 걷어 낸다.
+ * 공개 후 안정되면 이 플래그와 desktopLayoutSelector 를 걷어 낸다.
  */
 export const DESKTOP_LAYOUT_FLAG_ATTRIBUTE = "data-desktop-layout";
 export const desktopLayoutFlagSelector =

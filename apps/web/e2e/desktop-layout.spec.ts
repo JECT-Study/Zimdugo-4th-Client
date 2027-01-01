@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
- * 데스크톱 레이아웃(1200px~)이 기능 플래그 뒤에서만 켜지는지, 켜졌을 때 왼쪽 카드와
+ * 데스크톱 레이아웃(1200px~)이 기본으로 켜지고 `?desktop=0` 으로 꺼지는지, 켜졌을 때 왼쪽 카드와
  * 지도 컨트롤이 제자리에 놓이는지 본다.
  *
  * 카드 위치·컨트롤 위치는 실제 레이아웃이 있어야 잴 수 있다. 카메라가 카드를 피해
@@ -210,7 +210,7 @@ test.describe("데스크톱 레이아웃 플래그", () => {
   test("플래그가 꺼져 있으면 넓은 화면에서도 기존 가운데 열 그대로다", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?desktop=0");
     await waitForMapReady(page);
 
     expect(
@@ -225,10 +225,10 @@ test.describe("데스크톱 레이아웃 플래그", () => {
     expect(right).toBeLessThanOrEqual(columnRight);
   });
 
-  test("?desktop=1 이면 왼쪽 위 카드와 오른쪽 아래 컨트롤로 놓인다", async ({
+  test("따로 켜지 않아도 왼쪽 위 카드와 오른쪽 아래 컨트롤로 놓인다", async ({
     page,
   }) => {
-    await page.goto("/?desktop=1");
+    await page.goto("/");
     await waitForMapReady(page);
 
     // 검색창이 왼쪽 위 카드 안에 있다.
@@ -318,7 +318,7 @@ test.describe("데스크톱 레이아웃 플래그", () => {
   test("플래그가 꺼져 있으면 검색 결과는 기존 바텀시트로 열린다", async ({
     page,
   }) => {
-    await page.goto(`/search?q=${encodeURIComponent(KEYWORD)}`);
+    await page.goto(`/search?q=${encodeURIComponent(KEYWORD)}&desktop=0`);
     await waitForMapReady(page);
 
     await expect(sheetSurface(page)).toBeVisible();
@@ -540,7 +540,7 @@ test.describe("데스크톱 레이아웃 플래그", () => {
     test("플래그가 꺼져 있으면 핀을 누를 때 카드 없이 상세를 연다", async ({
       page,
     }) => {
-      await page.goto("/");
+      await page.goto("/?desktop=0");
       await waitForMapReady(page);
       await pressFirstMarker(page);
 
@@ -632,7 +632,7 @@ test.describe("데스크톱 레이아웃 플래그", () => {
     test("플래그가 꺼져 있으면 검색 오버레이는 화면 전체를 덮는다", async ({
       page,
     }) => {
-      await page.goto("/");
+      await page.goto("/?desktop=0");
       await waitForMapReady(page);
 
       await homeSearchTrigger(page).click();
