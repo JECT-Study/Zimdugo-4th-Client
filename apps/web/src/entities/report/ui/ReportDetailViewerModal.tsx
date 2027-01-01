@@ -1,51 +1,22 @@
 import { m } from "@repo/i18n";
 import { Button } from "@repo/ui/components/button";
-import { Skeleton } from "@repo/ui/components/feedback/skeleton";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
-import { LockerImageReportFrame } from "#/entities/locker/ui/image-report-frame";
 import type { MyLockerReportDetail } from "#/shared/api/my-page";
 import { useViewportHeight } from "#/shared/hooks/useViewportHeight";
 import { DraggableBottomSheet } from "#/shared/ui/DraggableBottomSheet";
-import { OriginalImagePreview } from "#/shared/ui/OriginalImagePreview";
-import { OverflowMarqueeText } from "#/shared/ui/OverflowMarqueeText";
-import { SKELETON_SURFACE_STYLE } from "#/shared/ui/skeleton-style";
-import { formatReportViewerInformationGroups } from "../lib/format-report-viewer-sections";
-import { resolveReportStatusDisplay } from "../lib/resolve-report-status";
+import {
+  ReportDetailContent,
+  type ReportDetailViewerLoadState,
+} from "./ReportDetailContent";
 import {
   closeButton,
   footer,
   informationBody,
-  informationEyebrow,
-  informationGroup,
-  informationGroupTitle,
-  informationLabel,
-  informationList,
-  informationLockerTitle,
-  informationPhoto,
-  informationRow,
-  informationTitleCopy,
-  informationTitleRow,
-  informationValue,
   overlay,
   panel,
-  photoButton,
-  photoImage,
-  photoPlaceholder,
-  skeletonBlock,
-  skeletonContent,
-  skeletonGroup,
-  skeletonHeader,
-  skeletonRows,
-  stateMessage,
 } from "./ReportDetailViewerModal.css.ts";
-import { ReportStatusBadge } from "./ReportStatusBadge";
-
-export type ReportDetailViewerLoadState =
-  | "idle"
-  | "loading"
-  | "ready"
-  | "error";
+import { useReportPhotoPreview } from "./useReportPhotoPreview";
 
 export interface ReportDetailViewerModalProps {
   isOpen: boolean;
@@ -58,8 +29,6 @@ export interface ReportDetailViewerModalProps {
 
 const DEFAULT_SNAP_POINT = 52;
 const COLLAPSED_BOTTOM_GAP = 24;
-const SKELETON_GROUP_KEYS = ["location", "locker"] as const;
-const SKELETON_ROW_KEYS = ["primary", "secondary", "tertiary"] as const;
 
 export function ReportDetailViewerModal({
   isOpen,
@@ -70,9 +39,9 @@ export function ReportDetailViewerModal({
   className,
 }: ReportDetailViewerModalProps) {
   const viewportHeight = useViewportHeight();
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
-  const imagePreviewTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const { photoPreview, handleOpenPreview, resetPreview } =
+    useReportPhotoPreview(modalRef);
   /**
    * 시트가 사실상 닫힌 자리. 뷰포트 바닥에서 살짝 띄운다.
    *
@@ -84,39 +53,16 @@ export function ReportDetailViewerModal({
     DEFAULT_SNAP_POINT,
     viewportHeight - COLLAPSED_BOTTOM_GAP,
   );
-  const informationGroups =
-    detail != null && loadState === "ready"
-      ? formatReportViewerInformationGroups(detail)
-      : [];
-  const statusDisplay =
-    loadState === "ready" && detail?.reportStatus != null
-      ? resolveReportStatusDisplay(detail.reportStatus)
-      : null;
-  const detailImageUrl = detail?.imageUrl ?? null;
 
   const handleClose = () => {
     onOpenChange(false);
   };
 
-  const handleOpenImagePreview = (
-    imageUrl: string,
-    triggerElement: HTMLButtonElement,
-  ) => {
-    imagePreviewTriggerRef.current = triggerElement;
-    setPreviewImageUrl(imageUrl);
-  };
-
-  const handleCloseImagePreview = useCallback(() => {
-    setPreviewImageUrl(null);
-    imagePreviewTriggerRef.current?.focus();
-    imagePreviewTriggerRef.current = null;
-  }, []);
-
   useEffect(() => {
     if (!isOpen) {
-      setPreviewImageUrl(null);
+      resetPreview();
     }
-  }, [isOpen]);
+  }, [isOpen, resetPreview]);
 
   return (
     <ModalOverlay
@@ -140,76 +86,12 @@ export function ReportDetailViewerModal({
             aria-label={m.my_report_detail_viewer_aria()}
           >
             <div className={informationBody}>
-              <div
-                className={informationTitleRow}
-                data-slot="information-title"
-              >
-                <div className={informationTitleCopy}>
-                  <span className={informationEyebrow}>
-                    {m.my_report_detail_eyebrow()}
-                  </span>
-                  <h2 className={informationLockerTitle}>
-                    <OverflowMarqueeText text={titleText} />
-                  </h2>
-                </div>
-                {statusDisplay ? (
-                  <ReportStatusBadge
-                    status={statusDisplay.variant}
-                    label={statusDisplay.label}
-                  />
-                ) : null}
-              </div>
-
-              {loadState === "loading" ? <ReportDetailViewerSkeleton /> : null}
-              {loadState === "error" ? (
-                <p className={stateMessage}>{m.my_list_error_title()}</p>
-              ) : null}
-              {loadState === "ready" && detail == null ? (
-                <p className={stateMessage}>{m.my_list_error_title()}</p>
-              ) : null}
-
-              {loadState === "ready" && detail != null ? (
-                <>
-                  {detailImageUrl ? (
-                    <button
-                      type="button"
-                      className={[photoButton, informationPhoto].join(" ")}
-                      onClick={(event) =>
-                        handleOpenImagePreview(
-                          detailImageUrl,
-                          event.currentTarget,
-                        )
-                      }
-                      aria-label={m.report_section_photo()}
-                    >
-                      <img className={photoImage} src={detailImageUrl} alt="" />
-                    </button>
-                  ) : (
-                    <LockerImageReportFrame
-                      size="half"
-                      className={[photoPlaceholder, informationPhoto].join(" ")}
-                    />
-                  )}
-
-                  {informationGroups.map((group) => (
-                    <section
-                      key={group.title}
-                      className={informationGroup}
-                      aria-label={group.title}
-                    >
-                      <h3 className={informationGroupTitle}>{group.title}</h3>
-                      <dl className={informationList}>
-                        {group.fields.map((field) => (
-                          <div key={field.label} className={informationRow}>
-                            <dt className={informationLabel}>{field.label}</dt>
-                            <dd className={informationValue}>{field.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </section>
-                  ))}
-                </>
-              ) : null}
+              <ReportDetailContent
+                titleText={titleText}
+                detail={detail}
+                loadState={loadState}
+                onOpenPhoto={handleOpenPreview}
+              />
             </div>
 
             {loadState === "ready" && detail != null ? (
@@ -227,53 +109,8 @@ export function ReportDetailViewerModal({
             ) : null}
           </Dialog>
         </DraggableBottomSheet>
-        {previewImageUrl ? (
-          <OriginalImagePreview
-            images={[previewImageUrl]}
-            alt={m.report_section_photo()}
-            closeLabel={m.my_report_detail_close()}
-            portalContainer={modalRef.current}
-            onClose={handleCloseImagePreview}
-          />
-        ) : null}
+        {photoPreview}
       </Modal>
     </ModalOverlay>
-  );
-}
-
-function ReportDetailViewerSkeleton() {
-  return (
-    <output className={skeletonContent} aria-label={m.my_summary_loading()}>
-      <div className={skeletonHeader}>
-        <Skeleton
-          className={skeletonBlock}
-          height={180}
-          borderRadius={8}
-          style={SKELETON_SURFACE_STYLE}
-        />
-      </div>
-
-      {SKELETON_GROUP_KEYS.map((groupKey) => (
-        <div className={skeletonGroup} key={groupKey}>
-          <Skeleton
-            width={96}
-            height={18}
-            borderRadius={6}
-            style={SKELETON_SURFACE_STYLE}
-          />
-          <div className={skeletonRows}>
-            {SKELETON_ROW_KEYS.map((rowKey) => (
-              <Skeleton
-                key={rowKey}
-                className={skeletonBlock}
-                height={42}
-                borderRadius={6}
-                style={SKELETON_SURFACE_STYLE}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-    </output>
   );
 }

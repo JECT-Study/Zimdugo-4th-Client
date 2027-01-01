@@ -41,6 +41,7 @@ import {
 import { DesktopSettingsModal } from "./DesktopSettingsModal";
 import { serviceGuideContent } from "./DesktopSettingsModal.css.ts";
 import { DesktopSettingsProfilePane } from "./DesktopSettingsProfilePane";
+import { DesktopSettingsReportDetailPane } from "./DesktopSettingsReportDetailPane";
 
 /**
  * 이 칸이 설정 모달을 열면서 만든 칸인지 적어 두는 히스토리 표시.
@@ -55,6 +56,7 @@ type SearchRecord = Record<string, unknown>;
 const withoutSettingsParams = ({
   settings: _settings,
   notice: _notice,
+  report: _report,
   ...rest
 }: SearchRecord) => rest;
 
@@ -106,9 +108,17 @@ export function DesktopSettingsModalHost() {
       ? requestedSection
       : DESKTOP_SETTINGS_SECTION.Profile;
   const isNoticeDetail = section === "notices" && noticeId !== null;
+  const reportId = section === "reports" ? (search.report ?? null) : null;
+  // 제보 상세의 보관함 이름은 본문 첫 줄에 상태와 함께 있다. 제목은 목록 이름을 그대로 둔다.
   const title = isNoticeDetail
     ? (noticeDoc?.title ?? m.settings_notice())
     : SECTION_TITLE[section]();
+
+  const paneKey = isNoticeDetail
+    ? `notice:${noticeId}`
+    : reportId !== null
+      ? `report:${reportId}`
+      : section;
 
   // 3. Event handlers
   const replaceSettingsSearch = useCallback(
@@ -138,8 +148,17 @@ export function DesktopSettingsModalHost() {
     }));
   };
 
-  const handleBackToNoticeList = () => {
-    handleSelectSection(DESKTOP_SETTINGS_SECTION.Notices);
+  const handleSelectReport = (id: number) => {
+    replaceSettingsSearch((previous) => ({
+      ...withoutSettingsParams(previous),
+      settings: DESKTOP_SETTINGS_SECTION.Reports,
+      report: id,
+    }));
+  };
+
+  // 상세 번호만 걷어 내면 같은 하위 페이지의 목록이다.
+  const handleBackToList = () => {
+    handleSelectSection(section);
   };
 
   const handleClose = () => {
@@ -201,8 +220,8 @@ export function DesktopSettingsModalHost() {
       <DesktopSettingsModal
         section={section}
         title={title}
-        paneKey={isNoticeDetail ? `notice:${noticeId}` : section}
-        onBack={isNoticeDetail ? handleBackToNoticeList : undefined}
+        paneKey={paneKey}
+        onBack={paneKey !== section ? handleBackToList : undefined}
         onClose={handleClose}
         onSelectSection={handleSelectSection}
         profile={{
@@ -231,7 +250,16 @@ export function DesktopSettingsModalHost() {
           />
         ) : null}
         {section === "favorites" ? <MyFavoritesList /> : null}
-        {section === "reports" ? <MyReportsList /> : null}
+        {section === "reports" ? (
+          reportId !== null ? (
+            <DesktopSettingsReportDetailPane
+              reportId={reportId}
+              modalRef={modalRef}
+            />
+          ) : (
+            <MyReportsList onSelectReport={handleSelectReport} />
+          )
+        ) : null}
         {section === "notices" ? (
           isNoticeDetail ? (
             <NoticeDetailByIdBody noticeId={noticeId} />

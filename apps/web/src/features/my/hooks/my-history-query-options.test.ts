@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   useMyListLocation: vi.fn(),
   authState: {
     isAuthenticated: true,
-    userId: 1,
+    userId: 1 as number | null,
   },
 }));
 
@@ -95,10 +95,34 @@ describe("내 활동 내역 쿼리 옵션", () => {
       REPORT_HISTORY_LIST_QUERY_KEY,
       37.1235,
       127.1235,
+      1,
     ]);
     expect(options.enabled).toBe(true);
     expect(options.staleTime).toBe(MY_HISTORY_LIST_STALE_TIME_MS);
     expect(options.refetchOnWindowFocus).toBe(false);
+  });
+
+  it("제보 히스토리 캐시는 계정마다 나뉘고 누구인지 모르면 부르지 않는다", () => {
+    useReportHistoryList();
+    const firstUserKey = getInfiniteQueryOptions().queryKey;
+
+    mocks.authState.userId = 2;
+    useReportHistoryList();
+    expect(getInfiniteQueryOptions().queryKey).not.toEqual(firstUserKey);
+
+    mocks.authState.isAuthenticated = false;
+    useReportHistoryList();
+    expect(getInfiniteQueryOptions().enabled).toBe(false);
+
+    // 새로고침 직후에는 로그인 여부만 복원되고 번호는 아직 없다.
+    mocks.authState.isAuthenticated = true;
+    mocks.authState.userId = null;
+    useReportHistoryList();
+    expect(getInfiniteQueryOptions().enabled).toBe(false);
+
+    mocks.authState.userId = 2;
+    useReportHistoryList();
+    expect(getInfiniteQueryOptions().enabled).toBe(true);
   });
 
   it("제보 히스토리 queryFn은 페이지 정보와 signal을 전달한다", async () => {

@@ -177,6 +177,13 @@ export const serviceGuideContent = style({
   },
 });
 
+/** 제보 상세 본문의 묶음 사이 간격. 모바일 바텀시트 본문과 같다. */
+export const reportDetail = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: vars.spacing[20],
+});
+
 // ─── 내 정보 ──────────────────────────────────────────────────
 
 export const profileSummary = style({
