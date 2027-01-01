@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getCurrentMapCoordinates } from "#/entities/map/model/current-location";
 import {
   MY_LIST_LOCATION_STALE_TIME_MS,
+  MY_REPORT_LIST_GC_TIME_MS,
   normalizeMyListLocation,
 } from "../lib/my-list-query-options";
 
@@ -17,6 +18,7 @@ export function useMyListLocation() {
         .then(normalizeMyListLocation)
         .catch(() => normalizeMyListLocation(DEFAULT_COORDINATES)),
     staleTime: MY_LIST_LOCATION_STALE_TIME_MS,
+    gcTime: MY_REPORT_LIST_GC_TIME_MS,
     refetchOnWindowFocus: false,
     retry: false,
   });

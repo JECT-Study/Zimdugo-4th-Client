@@ -142,6 +142,25 @@ test.describe("데스크톱", () => {
     await expect(lastReport).toBeInViewport();
   });
 
+  test("상세를 오래 보다가 ← 로 돌아와도 보던 줄을 보여 준다", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/?settings=reports&desktop=1");
+    const modal = settingsModal(page);
+    const lastReport = modal.getByText(reportName(LAST_REPORT_ID), {
+      exact: true,
+    });
+    await lastReport.scrollIntoViewIfNeeded();
+    await lastReport.click();
+    await expect(modal.getByText(detailOnlyText(LAST_REPORT_ID))).toBeAttached();
+
+    // 캐시 기본 보관 시간(5분)을 넘긴다.
+    await page.clock.fastForward("06:00");
+    await modal.getByRole("button", { name: "뒤로" }).click();
+    await expect(lastReport).toBeInViewport();
+  });
+
   test("상세 주소로 바로 들어와도 같은 제보를 설정 모달에 띄운다", async ({
     page,
   }) => {
@@ -170,5 +189,9 @@ test("모바일은 제보 상세를 목록 위 바텀시트로 띄운다", async
   await page.goto("/my/reports");
   await page.getByText(reportName(1), { exact: true }).click();
   await expect(mobileSheet(page).getByText(detailOnlyText(1))).toBeAttached();
+  // 본문이 붙어 있어도 시트가 화면 아래에 남았을 수 있다. 시트 제목이 보이는지 본다.
+  await expect(
+    mobileSheet(page).getByRole("heading", { name: reportName(1) }),
+  ).toBeInViewport();
   await expect(page).toHaveURL(/\/my\/reports$/);
 });
