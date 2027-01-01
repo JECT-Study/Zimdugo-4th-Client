@@ -775,7 +775,7 @@ export function IconMapColorScheme24({
   scheme = "light",
 }: {
   className?: string;
-  /** 지금 지도에 적용된 색 테마. 눌렀을 때 바뀔 테마를 아이콘으로 보여준다. */
+  /** 지금 적용된 색 테마. 라이트면 해, 다크면 달로 지금 상태를 보여준다. */
   scheme?: "light" | "dark";
 }) {
   return (
@@ -791,8 +791,8 @@ export function IconMapColorScheme24({
       <path
         d={
           scheme === "dark"
-            ? MAP_COLOR_SCHEME_SUN_PATH
-            : MAP_COLOR_SCHEME_MOON_PATH
+            ? MAP_COLOR_SCHEME_MOON_PATH
+            : MAP_COLOR_SCHEME_SUN_PATH
         }
         // 헤더의 다른 아이콘·지도 컨트롤과 같은 무게로 한 단계 연하게 둔다.
         fill={color.text.content}
