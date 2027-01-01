@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   compactDeviceSelector,
   desktopLayoutSelector,
@@ -77,6 +78,11 @@ export const backButton = style({
   color: vars.color.icon.default,
   flexShrink: 0,
   zIndex: 210,
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      boxShadow: vars.shadow[2],
+    },
+  },
 });
 
 export const backIcon = style({
@@ -89,7 +95,7 @@ export const mapWrapper = style({
   left: 0,
   right: 0,
   bottom: 0,
-  backgroundColor: vars.color.palette.gray[100],
+  backgroundColor: "var(--first-paint-map, #FFFFFF)",
   selectors: {
     '&[data-locked="true"]': {
       cursor: "not-allowed",
@@ -137,6 +143,11 @@ export const pinGuide = style({
   padding: `${vars.spacing[8]} ${vars.spacing[12]}`,
   borderRadius: vars.radius[8],
   backgroundColor: vars.color.palette.gray[800],
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      backgroundColor: vars.color.bg.control,
+    },
+  },
   color: vars.color.text.white,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.Medium,
@@ -181,7 +192,7 @@ export const myLocationButton = style({
   width: "48px",
   height: "48px",
   borderRadius: "24px",
-  backgroundColor: "white",
+  backgroundColor: vars.color.bg.default,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -213,7 +224,7 @@ export const bottomPanel = style({
   left: vars.layout.sidePadding,
   right: vars.layout.sidePadding,
   padding: vars.spacing[20],
-  backgroundColor: "white",
+  backgroundColor: vars.color.bg.default,
   borderRadius: vars.radius[16],
   boxShadow: vars.shadow[3], // 하단 패널은 조금 더 강조된 그림자
   zIndex: 10,
@@ -270,7 +281,7 @@ export const addressInfo = style({
 
 export const addressLabel = style({
   fontSize: vars.typography.fontSize[12],
-  color: vars.color.palette.gray[500],
+  color: vars.color.text.disable,
   fontWeight: vars.typography.fontWeight.Medium,
 });
 

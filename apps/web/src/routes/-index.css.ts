@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   compactDeviceSelector,
   desktopLayoutSelector,
@@ -11,7 +12,7 @@ import { MAP_CONTROL_BOTTOM } from "#/entities/map/ui/map-control-stack-fallback
 export const mapContainer = style({
   width: "100%",
   height: "100%",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--first-paint-map, #f0f0f0)",
   flex: 1,
   touchAction: "none",
   WebkitUserSelect: "none",
@@ -106,7 +107,7 @@ export const locationButton = style({
   borderRadius: vars.radius.max,
   cursor: "pointer",
   backgroundColor: vars.color.bg.default,
-  border: `1px solid ${vars.color.palette.gray[200]}`,
+  border: `1px solid ${vars.color.border.subtle}`,
   boxShadow: vars.shadow[1],
   outline: "2px solid transparent",
   outlineOffset: "2px",
@@ -190,13 +191,18 @@ const controlStatusBadge = style({
   borderRadius: vars.radius.max,
   backgroundColor: "rgba(255, 255, 255, 0.92)",
   color: vars.color.text.title,
-  border: `1px solid ${vars.color.palette.gray[400]}`,
+  border: `1px solid ${vars.color.border.strong}`,
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   zIndex: 1,
   pointerEvents: "none",
   boxShadow: vars.shadow[1],
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      backgroundColor: "rgba(28, 29, 33, 0.92)",
+    },
+  },
 });
 
 export const refreshCooldownBadge = style([
@@ -218,7 +224,7 @@ export const locationLoadingBadge = style([
         width: "12px",
         height: "12px",
         borderRadius: vars.radius.max,
-        border: `2px solid ${vars.color.palette.gray[300]}`,
+        border: `2px solid ${vars.color.border.default}`,
         borderTopColor: vars.color.brand.primary,
         animation: `${spin} 0.8s linear infinite`,
       },
@@ -240,7 +246,7 @@ export const controlButton = style({
   height: "48px",
   borderRadius: vars.radius.max,
   backgroundColor: vars.color.bg.default,
-  border: `1px solid ${vars.color.palette.gray[200]}`,
+  border: `1px solid ${vars.color.border.subtle}`,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

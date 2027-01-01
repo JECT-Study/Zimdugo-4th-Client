@@ -1,6 +1,7 @@
 import { m } from "@repo/i18n";
 import { Input } from "@repo/ui/components/input";
 import { Radio, RadioGroup } from "@repo/ui/components/radio";
+import { vars } from "@repo/ui/vars";
 import { useReportSectionError } from "#/features/report/model/useReportSectionError";
 import { ReportSectionErrorReserve } from "./ReportSectionErrorReserve";
 import { ReportSectionTitleRow } from "./ReportSectionTitleRow";
@@ -111,7 +112,9 @@ export function ReportPriceSectionView({
             />
             <span className={priceUnit}>{m.report_price_unit()}</span>
           </div>
-          <span style={{ color: "#8E8E8E", flexShrink: 0 }}>~</span>
+          <span style={{ color: vars.color.text.surface, flexShrink: 0 }}>
+            ~
+          </span>
           <div className={priceInputContainer}>
             <Input
               placeholder={m.report_price_max_placeholder()}

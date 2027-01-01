@@ -55,15 +55,15 @@ export const bottomActionBar = style({
   display: "flex",
   gap: vars.spacing[8],
   padding: `${vars.spacing[12]} ${vars.spacing[16]} calc(${vars.spacing[12]} + env(safe-area-inset-bottom, 0px))`,
-  background: vars.color.palette.gray[100],
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+  background: vars.color.bg.default,
+  borderTop: `1px solid ${vars.color.border.subtle}`,
   flexShrink: 0,
 });
 
 export const resetButton = style({
   width: "112px",
   minWidth: "112px",
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[18],
   fontStyle: "normal",
   fontWeight: vars.typography.fontWeight.Medium,
@@ -77,9 +77,9 @@ export const applyButton = style({
 
 export const sizeGuideBox = style({
   fontSize: vars.typography.fontSize[12],
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   lineHeight: "1.6",
-  backgroundColor: vars.color.palette.gray[100],
+  backgroundColor: vars.color.bg.default,
   padding: vars.spacing[12],
   borderRadius: vars.radius[8],
   marginTop: vars.spacing[12],

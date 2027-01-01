@@ -16,7 +16,7 @@ const containerFallbackStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  background: "#eef0f3",
+  background: "var(--first-paint-map, #eef0f3)",
   pointerEvents: "auto",
   touchAction: "none",
 };
@@ -27,7 +27,7 @@ const mapAreaFallbackStyle: CSSProperties = {
   width: "100%",
   height: "100%",
   zIndex: 1,
-  background: "#eef0f3",
+  background: "var(--first-paint-map, #eef0f3)",
 };
 
 interface MapLoadingOverlayProps {

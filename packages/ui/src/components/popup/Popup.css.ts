@@ -104,7 +104,7 @@ export const iconWrapper = style({
   width: "32px",
   height: "32px",
   borderRadius: vars.radius.max,
-  backgroundColor: vars.color.palette.green[100],
+  backgroundColor: vars.color.bg.brand.disable,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

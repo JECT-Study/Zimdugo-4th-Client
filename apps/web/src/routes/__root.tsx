@@ -13,6 +13,13 @@ import "@repo/ui/styles/global.css";
 import { languageTag, m } from "@repo/i18n";
 import { AppContainer } from "@repo/ui/components/layout/app-container";
 import { AppShell } from "@repo/ui/components/layout/app-shell";
+import {
+  color,
+  DARK_FIRST_PAINT_COLORS,
+  FIRST_PAINT_ICON_COLORS,
+} from "@repo/ui/tokens/color/color.css";
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
+import { useMapColorScheme } from "#/entities/map/model/map-color-scheme-store";
 import { useRedirectWhenUnauthenticated } from "#/features/auth/sign-in/hooks/useRedirectWhenUnauthenticated";
 import { AuthRequirePopup } from "#/features/auth/sign-in/ui/AuthRequirePopup";
 import { DesktopLoginModal } from "#/features/auth/sign-in/ui/DesktopLoginModal";
@@ -32,6 +39,12 @@ import {
   normalizeLocale,
   stripLocalePathPrefix,
 } from "#/shared/i18n/locales";
+import {
+  APP_COLOR_SCHEME_SCRIPT,
+  applyAppColorScheme,
+  restoreAppColorSchemeAttribute,
+  THEME_COLOR,
+} from "#/shared/lib/app-color-scheme";
 import {
   COMPACT_DEVICE_LAYOUT_SCRIPT,
   syncCompactDeviceAttribute,
@@ -70,6 +83,16 @@ const MANIFEST_LINK = {
     : {}),
 };
 
+/** `var(--이름)` 꼴인 아이콘 토큰의 변수를 직접 정의하는 CSS 선언. */
+const getIconColorDeclarations = (scheme: "light" | "dark") => {
+  return Object.entries(FIRST_PAINT_ICON_COLORS[scheme])
+    .map(([name, value]) => {
+      const token = color.icon[name as keyof typeof color.icon];
+      return `${token.slice(4, -1)}: ${value};`;
+    })
+    .join(" ");
+};
+
 const CRITICAL_LAYOUT_CSS = `
   *, ::before, ::after {
     box-sizing: border-box;
@@ -86,6 +109,26 @@ const CRITICAL_LAYOUT_CSS = `
 
   body {
     background-color: #f5f5f5;
+  }
+
+  :root {
+    ${getIconColorDeclarations("light")}
+  }
+
+  ${darkColorSchemeSelector} {
+    color-scheme: dark;
+    ${getIconColorDeclarations("dark")}
+    --first-paint-surface: ${DARK_FIRST_PAINT_COLORS.surface};
+    --first-paint-border: ${DARK_FIRST_PAINT_COLORS.border};
+    --first-paint-spinner: ${DARK_FIRST_PAINT_COLORS.spinner};
+    --first-paint-muted: ${DARK_FIRST_PAINT_COLORS.muted};
+    --first-paint-map: ${DARK_FIRST_PAINT_COLORS.map};
+    --skeleton-base: ${DARK_FIRST_PAINT_COLORS.skeletonBase};
+    --skeleton-highlight: ${DARK_FIRST_PAINT_COLORS.skeletonHighlight};
+  }
+
+  ${darkColorSchemeSelector} body {
+    background-color: ${DARK_FIRST_PAINT_COLORS.page};
   }
 
   #app,
@@ -204,7 +247,7 @@ export const Route = createRootRouteWithContext<{
         },
         {
           name: "theme-color",
-          content: "#3bd569",
+          content: THEME_COLOR.light,
         },
         // iOS Safari는 홈 화면에 추가된 PWA에서만 웹 푸시를 허용하므로
         // 설치형 실행에 필요한 메타를 함께 내려준다.
@@ -298,13 +341,22 @@ function RootDocument({ children }: { children: ReactNode }) {
 
   useResetAppScrollOnResize(!isDocumentScrollPage);
 
+  const { colorScheme, isColorSchemeResolved } = useMapColorScheme();
+
   // 하이드레이션이 실패해 html 을 다시 그리면 인라인 스크립트가 붙인 속성(기기 판별,
-  // 데스크톱 플래그)이 지워진다. 그 마운트에서 그리기 전에 다시 붙인다. 정상
+  // 데스크톱 플래그, 테마)이 지워진다. 그 마운트에서 그리기 전에 다시 붙인다. 정상
   // 하이드레이션에서는 속성이 그대로라 결과가 바뀌지 않는다.
   useIsomorphicLayoutEffect(() => {
     syncCompactDeviceAttribute();
     restoreDesktopLayoutFlagAttribute();
+    restoreAppColorSchemeAttribute();
   }, []);
+
+  // 저장값을 읽기 전의 colorScheme 은 임시값(light)이다. 그때 적용하면 인라인
+  // 스크립트가 켜 둔 다크가 한 번 풀린다.
+  useIsomorphicLayoutEffect(() => {
+    if (isColorSchemeResolved) applyAppColorScheme(colorScheme);
+  }, [colorScheme, isColorSchemeResolved]);
 
   /*
    * 지도 레이아웃(`/_map`) 아래 화면인지. 경로 문자열을 다시 나열하지 않고 라우트
@@ -328,6 +380,10 @@ function RootDocument({ children }: { children: ReactNode }) {
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static bootstrap script sets the desktop layout feature flag before first paint
           dangerouslySetInnerHTML={{ __html: DESKTOP_LAYOUT_FLAG_SCRIPT }}
+        />
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static bootstrap script applies the color scheme before first paint
+          dangerouslySetInnerHTML={{ __html: APP_COLOR_SCHEME_SCRIPT }}
         />
         <style>{CRITICAL_LAYOUT_CSS}</style>
         <HeadContent />

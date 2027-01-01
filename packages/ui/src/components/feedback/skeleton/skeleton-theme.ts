@@ -7,8 +7,10 @@ import type { CSSProperties } from "react";
  * - DURATION: 애니메이션 속도
  * - SURFACE_STYLE: CSS 청크 도착 전 인라인 폴백에도 동일한 시각 톤을 유지하기 위한 스타일
  */
-export const SKELETON_BASE_COLOR = "rgba(212, 218, 228, 0.96)";
-export const SKELETON_HIGHLIGHT_COLOR = "rgba(246, 248, 252, 0.96)";
+export const SKELETON_BASE_COLOR =
+  "var(--skeleton-base, rgba(212, 218, 228, 0.96))";
+export const SKELETON_HIGHLIGHT_COLOR =
+  "var(--skeleton-highlight, rgba(246, 248, 252, 0.96))";
 export const SKELETON_SHIMMER_DURATION_MS = 1900;
 export const SKELETON_PULSE_DURATION_MS = 3200;
 

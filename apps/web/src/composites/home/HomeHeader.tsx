@@ -82,7 +82,7 @@ const headerFallbackStyle: CSSProperties = {
   padding:
     "0 max(16px, env(safe-area-inset-right, 0px)) 0 max(30px, env(safe-area-inset-left, 0px))",
   boxSizing: "border-box",
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--first-paint-surface, #ffffff)",
 };
 
 /** styles.headerAboveBottomSheet 와 같은 층. 바텀시트(1000) 바로 위. */

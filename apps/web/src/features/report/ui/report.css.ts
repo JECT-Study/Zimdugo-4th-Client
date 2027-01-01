@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   appShellMaxWidth,
   appShellMaxWidthVar,
@@ -62,7 +63,7 @@ export const reportHeader = style({
   width: "100%",
   maxWidth: "none",
   backgroundColor: vars.color.bg.default,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
   paddingTop: "env(safe-area-inset-top, 0px)",
   zIndex: 100,
   selectors: {
@@ -107,7 +108,7 @@ export const reportDesktopHeader = style({
   flexShrink: 0,
   height: vars.layout.desktopHeader,
   padding: `0 ${vars.spacing[12]} 0 ${vars.spacing[20]}`,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
   boxSizing: "border-box",
 });
 
@@ -171,8 +172,8 @@ export const bottomButtonWrapper = style({
   width: "100%",
   maxWidth: appShellMaxWidth,
   padding: `${vars.spacing[16]} ${vars.layout.sidePadding} calc(env(safe-area-inset-bottom, 0px) + ${vars.spacing[16]})`,
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
-  backgroundColor: "white",
+  borderTop: `1px solid ${vars.color.border.subtle}`,
+  backgroundColor: vars.color.bg.default,
   zIndex: 100,
   boxSizing: "border-box",
   "@media": {
@@ -221,7 +222,7 @@ export const sectionTitleLabel = style({
   fontSize: vars.typography.fontSize[18],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: vars.typography.lineHeight.relaxed,
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
 });
 
 export const sectionErrorTextBottom = style({
@@ -290,8 +291,8 @@ export const locationSectionContent = style({
 export const locationTextButton = style({
   width: "100%",
   padding: `${vars.spacing[16]} ${vars.spacing[12]}`,
-  backgroundColor: "white",
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  backgroundColor: vars.color.bg.default,
+  border: `1px solid ${vars.color.border.default}`,
   borderRadius: vars.radius[12],
   textAlign: "left",
   display: "flex",
@@ -349,9 +350,9 @@ export const pickerTriggerButtonLabel = style({
 
 export const sizeGuideBox = style({
   fontSize: vars.typography.fontSize[12],
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   lineHeight: "1.6",
-  backgroundColor: vars.color.palette.gray[100],
+  backgroundColor: vars.color.bg.default,
   padding: vars.spacing[12],
   borderRadius: vars.radius[8],
 });
@@ -382,7 +383,7 @@ export const priceUnit = style({
   top: "50%",
   transform: "translateY(-50%)",
   fontSize: vars.typography.fontSize[14],
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   pointerEvents: "none",
 });
 
@@ -470,8 +471,8 @@ const baseUploadArea = style({
   borderRadius: "6px",
   borderWidth: "1px",
   borderStyle: "dashed",
-  borderColor: "#CACACA",
-  backgroundColor: "#F5F5F5",
+  borderColor: vars.color.border.hover,
+  backgroundColor: vars.color.bg.surface,
   backgroundClip: "padding-box", // 테두리 영역과 배경 겹침 방지
   cursor: "pointer",
   appearance: "none",
@@ -481,7 +482,7 @@ const baseUploadArea = style({
   boxSizing: "border-box",
   outline: "none",
   ":active": {
-    backgroundColor: vars.color.palette.gray[200],
+    backgroundColor: vars.color.bg.surface,
   },
 });
 
@@ -618,6 +619,11 @@ export const imageDeleteButton = style({
   },
 });
 
+/** 아이콘의 기본 선 색은 테마를 따르는데, 이 버튼 바탕은 늘 어두워 다크에서 묻힌다. */
+globalStyle(`${darkColorSchemeSelector} ${imageDeleteButton} path`, {
+  stroke: "currentColor",
+});
+
 const photoUploadSpinner = keyframes({
   from: { transform: "rotate(0deg)" },
   to: { transform: "rotate(360deg)" },
@@ -645,6 +651,11 @@ export const photoPreviewErrorOverlay = style({
   gap: vars.spacing[12],
   padding: vars.spacing[24],
   backgroundColor: "rgba(245, 245, 245, 0.92)",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      backgroundColor: "rgba(18, 19, 22, 0.92)",
+    },
+  },
   boxSizing: "border-box",
 });
 
@@ -652,10 +663,10 @@ export const photoPreviewUploadSpinner = style({
   width: "24px",
   height: "24px",
   borderRadius: "9999px",
-  border: "3px solid #DEE2E6",
-  borderTopColor: "#495057",
+  border: "3px solid var(--first-paint-border, #DEE2E6)",
+  borderTopColor: "var(--first-paint-spinner, #495057)",
   animation: `${photoUploadSpinner} 0.8s linear infinite`,
-  backgroundColor: "rgba(255, 255, 255, 0.78)",
+  backgroundColor: "var(--first-paint-surface, rgba(255, 255, 255, 0.78))",
 });
 
 export const agreementSection = style({
@@ -689,7 +700,7 @@ export const agreementLabel = style({
 });
 
 export const privacyPolicyLink = style({
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[12],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.2",
@@ -789,5 +800,5 @@ export const timeAllDayRow = style({
 
 export const timeSeparator = style({
   flex: "0 0 auto",
-  color: vars.color.palette.gray[500],
+  color: vars.color.text.disable,
 });

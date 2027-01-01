@@ -29,6 +29,7 @@ import {
   dialog,
   dialogMode,
   endTime,
+  gaugeTrack,
   header,
   helper,
   lockerIcon,
@@ -130,7 +131,7 @@ function LockerTimerGauge({ progress }: { progress: number }) {
     >
       <path
         d={GAUGE_PATH}
-        stroke="#E6EFE9"
+        className={gaugeTrack}
         strokeWidth="10"
         strokeLinecap="round"
       />

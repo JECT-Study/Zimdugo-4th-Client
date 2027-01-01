@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import {
   compactDeviceSelector,
   layoutScale,
@@ -17,7 +18,7 @@ export const page = style({
 
 export const header = style({
   background: vars.color.bg.default,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
 });
 
 export const content = style({
@@ -46,7 +47,7 @@ export const content = style({
 export const introText = style({
   margin: `0 0 ${vars.spacing[16]}`,
   paddingLeft: vars.spacing[4],
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.SemiBold,
   lineHeight: "1.2",
@@ -69,7 +70,7 @@ export const section = style({
 
 export const sectionTitle = style({
   margin: 0,
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   fontSize: vars.typography.fontSize[12],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.2",
@@ -77,7 +78,7 @@ export const sectionTitle = style({
 
 export const paragraph = style({
   margin: 0,
-  color: vars.color.palette.gray[600],
+  color: vars.color.text.surface,
   fontSize: vars.typography.fontSize[12],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.2",
@@ -106,7 +107,7 @@ export const noticeListItem = style({
 
 export const noticeListItemTitle = style({
   margin: 0,
-  color: vars.color.palette.gray[800],
+  color: vars.color.text.title,
   fontSize: vars.typography.fontSize[14],
   fontWeight: vars.typography.fontWeight.SemiBold,
   lineHeight: "1.4",
@@ -115,6 +116,11 @@ export const noticeListItemTitle = style({
 export const noticeListItemDate = style({
   margin: 0,
   color: vars.color.palette.gray[400],
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.text.surface,
+    },
+  },
   fontSize: vars.typography.fontSize[12],
   fontWeight: vars.typography.fontWeight.Medium,
   lineHeight: "1.2",

@@ -2,6 +2,7 @@ import { m } from "@repo/i18n";
 import { IconChevronLeft13 } from "@repo/ui/assets/icons";
 import { LabelTitle } from "@repo/ui/components/label-title";
 import { SearchField } from "@repo/ui/components/search-field";
+import { vars } from "@repo/ui/vars";
 import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import {
   getSearchAutocompleteItemKey,
@@ -291,7 +292,7 @@ export function SearchOverlay({
                   style={{
                     padding: "40px 20px",
                     textAlign: "center",
-                    color: "#8E8E8E",
+                    color: vars.color.text.surface,
                     fontSize: "14px",
                   }}
                 >

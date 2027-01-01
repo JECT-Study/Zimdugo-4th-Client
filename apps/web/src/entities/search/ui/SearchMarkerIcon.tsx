@@ -1,4 +1,5 @@
 import { vars } from "@repo/ui/vars";
+import { markerBackground } from "./SearchMarkerIcon.css";
 
 type SearchMarkerIconKind = "locker" | "place";
 export type SearchMarkerIconTone = "brand" | "muted";
@@ -23,7 +24,6 @@ const getMarkerColors = (tone: SearchMarkerIconTone) => {
       ? vars.color.palette.green[500]
       : vars.color.palette.gray[500];
   return {
-    background: vars.color.bg.surface,
     stroke: accent,
     symbol: accent,
   };
@@ -49,7 +49,7 @@ export function SearchMarkerIcon({
         cx="44.5"
         cy="44.5"
         r="28.5"
-        fill={colors.background}
+        className={markerBackground}
         stroke={colors.stroke}
         strokeWidth={3}
       />

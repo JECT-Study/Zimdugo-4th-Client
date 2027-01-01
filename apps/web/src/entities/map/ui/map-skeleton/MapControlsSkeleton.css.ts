@@ -93,6 +93,6 @@ export const controlButton = style({
   width: "42px",
   height: "42px",
   borderRadius: vars.radius.max,
-  border: `1px solid ${vars.color.palette.gray[300]}`,
+  border: `1px solid ${vars.color.border.default}`,
   boxShadow: vars.shadow[1],
 });

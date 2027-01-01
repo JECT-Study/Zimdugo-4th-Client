@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { vars } from "@repo/ui/vars";
 import { style, styleVariants } from "@vanilla-extract/css";
 
@@ -34,6 +35,11 @@ export const dialog = style({
   borderRadius: "20px",
   backgroundColor: vars.color.bg.default,
   boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      boxShadow: vars.shadow[3],
+    },
+  },
   outline: 0,
 });
 
@@ -52,6 +58,11 @@ export const header = style({
 export const title = style({
   margin: 0,
   color: "#1F2124",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.text.title,
+    },
+  },
   fontSize: "20px",
   fontWeight: vars.typography.fontWeight.Bold,
   lineHeight: "normal",
@@ -69,6 +80,11 @@ export const title = style({
 export const helper = style({
   margin: "5px 0 0",
   color: "#7A8085",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.text.surface,
+    },
+  },
   fontSize: "10px",
   fontWeight: vars.typography.fontWeight.Regular,
   lineHeight: 1.45,
@@ -86,7 +102,7 @@ export const closeButton = style({
   padding: 0,
   border: 0,
   borderRadius: vars.radius.max,
-  color: vars.color.palette.gray[600],
+  color: vars.color.icon.default,
   background: "transparent",
   cursor: "pointer",
   selectors: {
@@ -113,6 +129,12 @@ export const preview = style({
   borderRadius: vars.radius[12],
   color: "#14612B",
   backgroundColor: "#F5FAF5",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.text.brand,
+      backgroundColor: vars.color.bg.brand.disable,
+    },
+  },
   fontSize: "17px",
   fontWeight: vars.typography.fontWeight.Medium,
   whiteSpace: "nowrap",
@@ -152,6 +174,12 @@ export const closeActionButton = style({
   borderWidth: "1.5px",
   borderColor: "#0DA345",
   color: "#0A8C38",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      borderColor: vars.color.brand.primary,
+      color: vars.color.text.brand,
+    },
+  },
   fontSize: "14px",
 });
 
@@ -178,7 +206,7 @@ export const startButton = style({
     },
     "&[data-disabled]": {
       color: vars.color.text.white,
-      backgroundColor: vars.color.palette.gray[500],
+      backgroundColor: vars.color.bg.disable,
       boxShadow: "none",
       transform: "none",
     },
@@ -191,6 +219,14 @@ export const progressRing = style({
   left: "5px",
   width: "315px",
   height: "266px",
+});
+
+/** 아직 채워지지 않은 게이지 바탕 */
+export const gaugeTrack = style({
+  stroke: "#E6EFE9",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: { stroke: vars.color.border.strong },
+  },
 });
 
 export const progressGauge = style({
@@ -231,6 +267,11 @@ export const endTime = style({
   padding: "0 14px",
   boxSizing: "border-box",
   color: "#14612B",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: {
+      color: vars.color.text.brand,
+    },
+  },
   fontSize: "17px",
   fontWeight: vars.typography.fontWeight.Bold,
   whiteSpace: "nowrap",

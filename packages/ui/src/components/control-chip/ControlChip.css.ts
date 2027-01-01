@@ -1,5 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
+import { darkColorSchemeSelector } from "../../tokens/color/color-scheme.ts";
 import { vars } from "../../vars.css.ts";
 
 export const controlChipLabel = style({
@@ -63,14 +64,14 @@ export const controlChip = recipe({
   variants: {
     variant: {
       choice: {
-        backgroundColor: vars.color.palette.gray[200],
-        color: vars.color.palette.gray[800],
+        backgroundColor: vars.color.bg.control,
+        color: vars.color.text.title,
         padding: `6px ${vars.spacing[12]}`,
         minWidth: "56px",
         selectors: {
           "&[data-active='true'], &[data-selected='true']": {
             backgroundColor: vars.color.bg.brand.active,
-            color: vars.color.palette.gray[100],
+            color: vars.color.text.white,
             borderColor: "transparent",
           },
           "&[data-disabled]": {
@@ -87,10 +88,13 @@ export const controlChip = recipe({
             },
           "&:not([data-active='true']):not([data-selected='true']):not([data-disabled])[data-hovered], &:not([data-active='true']):not([data-selected='true']):not([data-disabled])[data-pressed]":
             {
-              backgroundColor: vars.color.palette.gray[100],
+              backgroundColor: vars.color.bg.default,
               color: vars.color.palette.green[600],
               borderColor: vars.color.palette.green[500],
             },
+          [`${darkColorSchemeSelector} &[data-disabled]`]: {
+            color: vars.color.text.disable,
+          },
           "&:not([data-disabled])[data-focus-visible]": {
             boxShadow: "none",
             borderColor: vars.color.focus,
@@ -98,9 +102,9 @@ export const controlChip = recipe({
         },
       },
       filter: {
-        backgroundColor: vars.color.palette.gray[100],
+        backgroundColor: vars.color.bg.default,
         color: vars.color.text.content,
-        borderColor: vars.color.palette.gray[500],
+        borderColor: vars.color.border.hover,
         padding: `0 ${vars.spacing[12]}`,
         gap: vars.spacing[8],
         selectors: {
@@ -115,9 +119,9 @@ export const controlChip = recipe({
         },
       },
       sort: {
-        backgroundColor: vars.color.palette.gray[100],
+        backgroundColor: vars.color.bg.default,
         color: vars.color.text.content,
-        borderColor: vars.color.palette.gray[500],
+        borderColor: vars.color.border.hover,
         padding: `0 ${vars.spacing[12]}`,
         gap: vars.spacing[8],
         selectors: {

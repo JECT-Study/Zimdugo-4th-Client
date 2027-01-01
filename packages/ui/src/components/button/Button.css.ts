@@ -1,5 +1,6 @@
 import { keyframes, style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
+import { darkColorSchemeSelector } from "../../tokens/color/color-scheme.ts";
 import { vars } from "../../vars.css.ts";
 
 export const button = recipe({
@@ -83,10 +84,10 @@ export const button = recipe({
           },
           "&[data-disabled]": {
             backgroundColor: vars.color.bg.brand.disable,
-            color: vars.color.palette.gray[600],
+            color: vars.color.text.surface,
           },
           "&[data-focus-visible]": {
-            backgroundColor: vars.color.palette.green[100],
+            backgroundColor: vars.color.bg.brand.disable,
           },
         },
       },
@@ -96,21 +97,21 @@ export const button = recipe({
     {
       variants: { variant: "filled", intent: "neutral" },
       style: {
-        backgroundColor: vars.color.palette.gray[200],
-        color: vars.color.palette.gray[800],
+        backgroundColor: vars.color.bg.control,
+        color: vars.color.text.title,
         border: "1px solid transparent",
         selectors: {
           "&[data-hovered]": {
-            backgroundColor: vars.color.palette.gray[200],
-            borderColor: vars.color.palette.gray[600],
+            backgroundColor: vars.color.bg.control,
+            borderColor: vars.color.icon.default,
           },
           "&[data-pressed]": {
-            backgroundColor: vars.color.palette.gray[400],
+            backgroundColor: vars.color.bg.strong,
             borderColor: "transparent",
           },
           "&[data-disabled]": {
-            backgroundColor: vars.color.palette.gray[200],
-            color: vars.color.palette.gray[600],
+            backgroundColor: vars.color.bg.control,
+            color: vars.color.text.surface,
           },
         },
       },
@@ -120,8 +121,8 @@ export const button = recipe({
     {
       variants: { variant: "outline", intent: "primary" },
       style: {
-        borderColor: vars.color.palette.gray[700],
-        color: vars.color.palette.gray[800],
+        borderColor: vars.color.border.action,
+        color: vars.color.text.title,
         selectors: {
           "&[data-hovered]": {
             color: vars.color.palette.green[500],
@@ -134,6 +135,10 @@ export const button = recipe({
           "&[data-disabled]": {
             color: vars.color.palette.green[200],
             borderColor: vars.color.palette.green[200],
+          },
+          [`${darkColorSchemeSelector} &[data-disabled]`]: {
+            color: vars.color.palette.green[700],
+            borderColor: vars.color.palette.green[700],
           },
         },
       },
@@ -166,7 +171,7 @@ export const button = recipe({
     {
       variants: { variant: "ghost", intent: "primary" },
       style: {
-        color: vars.color.palette.gray[700],
+        color: vars.color.text.content,
         selectors: {
           "&[data-hovered]": {
             color: vars.color.palette.green[500],
@@ -176,6 +181,9 @@ export const button = recipe({
           },
           "&[data-disabled]": {
             color: vars.color.palette.green[200],
+          },
+          [`${darkColorSchemeSelector} &[data-disabled]`]: {
+            color: vars.color.palette.green[700],
           },
         },
       },

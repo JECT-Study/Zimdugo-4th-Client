@@ -18,7 +18,7 @@ export const nav = style({
   flexShrink: 0,
   width: NAV_WIDTH,
   padding: `${vars.spacing[16]} 10px`,
-  borderRight: `1px solid ${vars.color.palette.gray[200]}`,
+  borderRight: `1px solid ${vars.color.border.subtle}`,
   boxSizing: "border-box",
   overflowY: "auto",
 });
@@ -138,7 +138,7 @@ export const paneHeader = style({
   flexShrink: 0,
   height: "56px",
   padding: `0 ${vars.spacing[12]} 0 ${vars.spacing[24]}`,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
   boxSizing: "border-box",
 });
 

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** `-login.css.ts` page·logo·loginStack와 동기화 */
-const LOGIN_PAGE_BG = "#FFFFFF";
+const LOGIN_PAGE_BG = "var(--first-paint-surface, #FFFFFF)";
 const LOGIN_LOGO_TOP_PX = 80;
 const LOGIN_LOGO_WIDTH_PX = 158;
 const LOGIN_LOGO_GAP_PX = 20;

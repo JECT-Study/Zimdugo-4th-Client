@@ -3,7 +3,7 @@ import { style } from "@vanilla-extract/css";
 
 export const header = style({
   backgroundColor: vars.color.bg.default,
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
 });
 
 export const childPage = style({

@@ -13,7 +13,7 @@ export const root = style({
 export const title = recipe({
   base: {
     lineHeight: 1.2,
-    color: vars.color.palette.gray[800],
+    color: vars.color.text.title,
   },
   variants: {
     size: {

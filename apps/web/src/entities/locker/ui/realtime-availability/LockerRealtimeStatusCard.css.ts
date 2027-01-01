@@ -1,3 +1,4 @@
+import { darkColorSchemeSelector } from "@repo/ui/tokens/color/color-scheme";
 import { vars } from "@repo/ui/vars";
 import { style, styleVariants } from "@vanilla-extract/css";
 
@@ -28,7 +29,7 @@ export const cardVariant = styleVariants({
     boxShadow: "0 4px 20px rgb(0 0 0 / 25%)",
   },
   inline: {
-    border: "1px solid #EEE",
+    border: `1px solid ${vars.color.border.default}`,
     padding: "3px 11px 7px",
   },
 });
@@ -64,7 +65,7 @@ export const statusLabel = style({
   position: "absolute",
   top: "4px",
   left: "13px",
-  color: "#16181C",
+  color: vars.color.text.title,
   fontSize: "10px",
   fontWeight: vars.typography.fontWeight.SemiBold,
   lineHeight: "normal",
@@ -83,6 +84,9 @@ export const updatedLabel = style({
   width: "120px",
   overflow: "hidden",
   color: "#617A69",
+  selectors: {
+    [`${darkColorSchemeSelector} &`]: { color: vars.color.text.surface },
+  },
   fontSize: "8px",
   fontWeight: vars.typography.fontWeight.Regular,
   lineHeight: "normal",
@@ -121,10 +125,22 @@ export const sizeItemState = styleVariants({
   available: {
     color: "#0D7330",
     backgroundColor: "#DBF7E3",
+    selectors: {
+      [`${darkColorSchemeSelector} &`]: {
+        color: vars.color.text.brand,
+        backgroundColor: vars.color.bg.brand.disable,
+      },
+    },
   },
   closed: {
     color: "#737D78",
     backgroundColor: "#EBF0ED",
+    selectors: {
+      [`${darkColorSchemeSelector} &`]: {
+        color: vars.color.text.surface,
+        backgroundColor: vars.color.bg.control,
+      },
+    },
   },
 });
 

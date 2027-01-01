@@ -1,3 +1,4 @@
+import { color } from "../../tokens/color/color.css.ts";
 import { glyph, root } from "./IconHomeProfile32.css";
 
 /**
@@ -24,12 +25,12 @@ export function IconHomeProfile32({ className }: { className?: string }) {
         <g>
           <path
             d="M11 11C12.933 11 14.5 9.433 14.5 7.5C14.5 5.567 12.933 4 11 4C9.067 4 7.5 5.567 7.5 7.5C7.5 9.433 9.067 11 11 11Z"
-            stroke="#8E8E8E"
+            stroke={color.icon.default}
             strokeWidth="1.7"
           />
           <path
             d="M4.75 18C5.4 14.75 7.8 12.85 11 12.85C14.2 12.85 16.6 14.75 17.25 18"
-            stroke="#8E8E8E"
+            stroke={color.icon.default}
             strokeWidth="1.7"
             strokeLinecap="round"
           />

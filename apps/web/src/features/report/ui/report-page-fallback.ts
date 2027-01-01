@@ -103,10 +103,10 @@ export const reportPageLoadingSpinnerStyle: CSSProperties = {
   width: "34px",
   height: "34px",
   borderRadius: "9999px",
-  border: "3px solid #DEE2E6",
-  borderTopColor: "#495057",
+  border: "3px solid var(--first-paint-border, #DEE2E6)",
+  borderTopColor: "var(--first-paint-spinner, #495057)",
   animation: "report-page-spinner 0.8s linear infinite",
-  backgroundColor: "rgba(255, 255, 255, 0.78)",
+  backgroundColor: "var(--first-paint-surface, rgba(255, 255, 255, 0.78))",
 };
 
 const reportPageContentShellStyle: CSSProperties = {

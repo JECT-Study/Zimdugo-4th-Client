@@ -58,7 +58,7 @@ export const photoPlaceholder = style({
 export const footer = style({
   flexShrink: 0,
   padding: `${vars.spacing[12]} ${vars.spacing[20]} calc(env(safe-area-inset-bottom, 0px) + ${vars.spacing[12]})`,
-  borderTop: `1px solid ${vars.color.palette.gray[200]}`,
+  borderTop: `1px solid ${vars.color.border.subtle}`,
   backgroundColor: vars.color.bg.default,
 });
 
@@ -154,7 +154,7 @@ export const informationRow = style({
   minHeight: "42px",
   padding: `${vars.spacing[12]} 0`,
   boxSizing: "border-box",
-  borderBottom: `1px solid ${vars.color.palette.gray[200]}`,
+  borderBottom: `1px solid ${vars.color.border.subtle}`,
 });
 
 export const informationLabel = style({

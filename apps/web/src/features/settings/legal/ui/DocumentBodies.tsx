@@ -1,6 +1,7 @@
 import { m } from "@repo/i18n";
 import { Button } from "@repo/ui/components/button";
 import { Skeleton } from "@repo/ui/components/feedback/skeleton";
+import { vars } from "@repo/ui/vars";
 import type {
   ClientDocumentResponse,
   DocumentType,
@@ -179,7 +180,7 @@ export function NoticeListBody({
             key={rowKey}
             style={{
               padding: "16px 0",
-              borderBottom: "1px solid var(--color-border, #eee)",
+              borderBottom: `1px solid ${vars.color.border.default}`,
               display: "flex",
               flexDirection: "column",
               gap: 6,
