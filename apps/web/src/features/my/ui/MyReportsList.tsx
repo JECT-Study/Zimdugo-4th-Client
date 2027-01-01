@@ -2,13 +2,8 @@ import { languageTag, m } from "@repo/i18n";
 import { IconPencil24 } from "@repo/ui/assets/icons";
 import { Button } from "@repo/ui/components/button";
 import { Skeleton } from "@repo/ui/components/feedback/skeleton";
-import { useQuery } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
-import {
-  type ReportDetailViewerLoadState,
-  ReportDetailViewerModal,
-  ReportListItem,
-} from "#/entities/report";
+import { useCallback } from "react";
+import { ReportListItem } from "#/entities/report";
 import { resolveReportStatusDisplay } from "#/entities/report/lib/resolve-report-status";
 import { NonSearch } from "#/entities/search";
 import { useInfiniteScrollSentinel } from "#/features/my/hooks/useInfiniteScrollSentinel";
@@ -27,13 +22,11 @@ import {
   childSkeletonList,
   childSkeletonText,
 } from "#/routes/-my.css.ts";
-import { getMyLockerReportDetail } from "#/shared/api/my-page";
 import { resolveEnglishSubVisibility } from "#/shared/i18n/english-sub-policy";
 import { BASE_LOCALE, normalizeLocale } from "#/shared/i18n/locales";
 import { formatUpdatedLabel } from "#/shared/lib/format-updated-label";
 import { SKELETON_SURFACE_STYLE } from "#/shared/ui/skeleton-style";
 
-const MY_REPORT_DETAIL_QUERY_KEY = "my-report-detail";
 const REPORT_SKELETON_ROW_KEYS = [
   "report-skeleton-1",
   "report-skeleton-2",
@@ -42,39 +35,21 @@ const REPORT_SKELETON_ROW_KEYS = [
   "report-skeleton-5",
 ] as const;
 
+interface MyReportsListProps {
+  onSelectReport: (reportId: number) => void;
+}
+
 /**
- * 제보 히스토리 목록 본문. 머리와 페이지 틀은 부르는 쪽이 정한다
- * (모바일 /my/reports, 데스크톱 설정 모달).
+ * 제보 히스토리 목록 본문. 머리와 페이지 틀, 고른 제보를 어디에 펼칠지는 부르는 쪽이
+ * 정한다(모바일 /my/reports 는 바텀시트, 데스크톱 설정 모달은 같은 칸).
  */
-export function MyReportsList() {
+export function MyReportsList({ onSelectReport }: MyReportsListProps) {
   const listQuery = useReportHistoryList();
-  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
-
-  const detailQuery = useQuery({
-    queryKey: [MY_REPORT_DETAIL_QUERY_KEY, selectedReportId],
-    queryFn: ({ signal }) => {
-      if (selectedReportId == null) {
-        throw new Error("Report id is required.");
-      }
-
-      return getMyLockerReportDetail(selectedReportId, signal);
-    },
-    enabled: selectedReportId != null,
-  });
 
   const items = listQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const totalCount = listQuery.data?.pages[0]?.totalCount ?? 0;
   const canLoadMore =
     listQuery.hasNextPage === true && !listQuery.isFetchingNextPage;
-
-  const viewerLoadState: ReportDetailViewerLoadState =
-    selectedReportId == null
-      ? "idle"
-      : detailQuery.isPending
-        ? "loading"
-        : detailQuery.isError
-          ? "error"
-          : "ready";
 
   const isInitialLoading = listQuery.isPending;
   const isError = listQuery.isError && items.length === 0;
@@ -94,16 +69,6 @@ export function MyReportsList() {
 
   const handleRetry = () => {
     void listQuery.refetch();
-  };
-
-  const handleSelectReport = (reportId: number) => {
-    setSelectedReportId(reportId);
-  };
-
-  const handleViewerOpenChange = (open: boolean) => {
-    if (!open) {
-      setSelectedReportId(null);
-    }
   };
 
   return (
@@ -158,7 +123,7 @@ export function MyReportsList() {
                     status={statusDisplay?.variant}
                     statusLabel={statusDisplay?.label}
                     imageUrl={item.imageUrl}
-                    onPress={() => handleSelectReport(item.reportId)}
+                    onPress={() => onSelectReport(item.reportId)}
                   />
                 </li>
               );
@@ -182,13 +147,6 @@ export function MyReportsList() {
           <div ref={sentinelRef} aria-hidden="true" />
         </section>
       ) : null}
-      <ReportDetailViewerModal
-        isOpen={selectedReportId != null}
-        onOpenChange={handleViewerOpenChange}
-        titleText={detailQuery.data?.lockerName ?? m.my_report_history_title()}
-        detail={detailQuery.data ?? null}
-        loadState={viewerLoadState}
-      />
     </div>
   );
 }

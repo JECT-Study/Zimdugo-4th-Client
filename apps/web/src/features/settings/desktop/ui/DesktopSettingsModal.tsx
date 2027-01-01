@@ -1,6 +1,6 @@
 import { m } from "@repo/i18n";
 import { IconNormalArrow24, IconX24 } from "@repo/ui/assets/icons";
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { ProfileImage } from "#/entities/user/ui/profile-image/ProfileImage";
 import {
@@ -77,6 +77,12 @@ export function DesktopSettingsModal({
   appVersion,
   modalRef,
 }: DesktopSettingsModalProps) {
+  // 1. Hooks
+  const paneBodyRef = useRef<HTMLDivElement | null>(null);
+  /** 상세로 들어가기 전 목록의 스크롤. ← 로 돌아오면 보던 줄에서 이어 본다. */
+  const listScrollRef = useRef<{ paneKey: string; top: number } | null>(null);
+  const isDetail = onBack !== undefined;
+
   // 2. Derived values
   const generalItems: NavItem[] = [
     {
@@ -117,6 +123,25 @@ export function DesktopSettingsModal({
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) onClose();
   };
+
+  const handlePaneScroll = () => {
+    if (isDetail || !paneBodyRef.current) return;
+    listScrollRef.current = { paneKey, top: paneBodyRef.current.scrollTop };
+  };
+
+  // 4. Side effects
+  useLayoutEffect(() => {
+    if (isDetail) return;
+
+    const listScroll = listScrollRef.current;
+    if (listScroll?.paneKey === paneKey && paneBodyRef.current) {
+      paneBodyRef.current.scrollTop = listScroll.top;
+      return;
+    }
+
+    // 다른 하위 페이지로 옮겼으면 앞 목록의 자리는 버린다.
+    listScrollRef.current = null;
+  }, [isDetail, paneKey]);
 
   // 6. JSX return
   return (
@@ -204,7 +229,15 @@ export function DesktopSettingsModal({
               </button>
             </header>
 
-            <div key={paneKey} className={paneBody}>
+            <div
+              key={paneKey}
+              ref={paneBodyRef}
+              // 라우터의 스크롤 복원은 요소의 자리로 칸을 가려, 이름이 없으면 목록의 스크롤을
+              // 상세에 덮어쓴다. 화면마다 이름을 달리해 서로 다른 칸으로 보게 한다.
+              data-scroll-restoration-id={`desktop-settings:${paneKey}`}
+              className={paneBody}
+              onScroll={handlePaneScroll}
+            >
               {children}
             </div>
           </section>

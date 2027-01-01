@@ -2,7 +2,8 @@
  * 데스크톱 설정 모달의 하위 페이지.
  *
  * 데스크톱은 설정을 지도 위 모달로 연다. 무엇을 보고 있는지는 지도 주소의
- * `?settings=<키>` 가 정하고, 공지 상세는 `&notice=<번호>` 를 더한다.
+ * `?settings=<키>` 가 정하고, 공지 상세는 `&notice=<번호>`,
+ * 제보 상세는 `&report=<번호>` 를 더한다.
  * 뒤로가기·새로고침이 모달을 그대로 되살린다.
  */
 export const DESKTOP_SETTINGS_SECTION = {
@@ -36,11 +37,12 @@ export const readDesktopSettingsSectionParam = (
     ? (value as DesktopSettingsSection)
     : undefined;
 
-export const parseNoticeId = (value: unknown): number | null => {
+/** 주소에 적힌 상세 번호(공지·제보)를 읽는다. 양의 정수가 아니면 버린다. */
+export const parseDetailId = (value: unknown): number | null => {
   const raw = typeof value === "number" ? String(value) : value;
   if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const noticeId = Number(raw);
-  return Number.isSafeInteger(noticeId) && noticeId > 0 ? noticeId : null;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
 /** 모바일 설정 화면 경로 → 데스크톱 모달 하위 페이지. 경로는 로케일 접두사를 뗀 값이다. */
@@ -51,7 +53,7 @@ export const resolveDesktopSettingsTarget = (
 
   const noticeMatch = /^\/notices\/([^/]+)$/.exec(path);
   if (noticeMatch) {
-    const notice = parseNoticeId(noticeMatch[1]);
+    const notice = parseDetailId(noticeMatch[1]);
     return notice != null
       ? { section: DESKTOP_SETTINGS_SECTION.Notices, notice }
       : { section: DESKTOP_SETTINGS_SECTION.Notices };

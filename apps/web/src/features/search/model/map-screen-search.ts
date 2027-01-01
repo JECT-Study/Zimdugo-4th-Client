@@ -4,7 +4,7 @@ import {
 } from "#/features/search/lib/open-locker-deep-link";
 import {
   type DesktopSettingsSection,
-  parseNoticeId,
+  parseDetailId,
   readDesktopSettingsSectionParam,
 } from "#/features/settings/desktop/model/desktop-settings-section";
 import {
@@ -30,6 +30,8 @@ export interface MapScreenSearchParams {
   settings?: DesktopSettingsSection;
   /** 설정 모달에서 연 공지 상세 번호. `settings=notices` 와 함께일 때만 읽는다. */
   notice?: number;
+  /** 설정 모달에서 연 제보 상세 번호. `settings=reports` 와 함께일 때만 읽는다. */
+  report?: number;
 }
 
 /**
@@ -55,7 +57,11 @@ export const validateMapScreenSearch = (
   const settings = readDesktopSettingsSectionParam(safeSearch.settings);
   const notice =
     settings === "notices"
-      ? (parseNoticeId(safeSearch.notice) ?? undefined)
+      ? (parseDetailId(safeSearch.notice) ?? undefined)
+      : undefined;
+  const report =
+    settings === "reports"
+      ? (parseDetailId(safeSearch.report) ?? undefined)
       : undefined;
 
   return {
@@ -67,5 +73,6 @@ export const validateMapScreenSearch = (
     place: readSearchPlaceIdParam(safeSearch.place),
     settings,
     notice,
+    report,
   };
 };

@@ -68,4 +68,16 @@ describe("지도 주소의 설정 파라미터", () => {
       validateMapScreenSearch({ settings: "terms", notice: "3" }).notice,
     ).toBeUndefined();
   });
+
+  it("제보 번호는 제보 히스토리를 볼 때만 남기고 잘못된 번호는 버린다", () => {
+    expect(
+      validateMapScreenSearch({ settings: "reports", report: "7" }),
+    ).toMatchObject({ settings: "reports", report: 7 });
+    expect(
+      validateMapScreenSearch({ settings: "notices", report: "7" }).report,
+    ).toBeUndefined();
+    expect(
+      validateMapScreenSearch({ settings: "reports", report: "-1" }).report,
+    ).toBeUndefined();
+  });
 });
